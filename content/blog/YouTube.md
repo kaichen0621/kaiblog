@@ -1,6 +1,6 @@
 ---
-slug: "youtube"
-title: "YouTube 最新影片"
+slug: "nof"
+title: "最新影片 / 通知！"
 weight: 1
 hideMeta: true
 ShowToc: false
@@ -8,6 +8,11 @@ TocOpen: false
 ShowPostNavLinks: false
 description: "YouTube 最新影片，馬上更新"
 ---
+
+> KAI BLOG 最新公告/更新都在這裡！
+
+
+### 全新頁面 [/Roll](/roll) 於 12-11 正式上線啦！
 
 #### 點進來看看吧！搞不好有你喜歡的影片～
 
