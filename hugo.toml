@@ -98,6 +98,11 @@ summaryLength = 140
       name = "關於"
       url = "/about/"
       weight = 110
+    [[menu.main]]
+      identifier = "more"
+      name = "更多"
+      url = "/more/"
+      weight = 120
 
 
 [params]
