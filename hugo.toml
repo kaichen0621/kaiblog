@@ -27,11 +27,11 @@ summaryLength = 140
 
 
   [menu]
-    [[menu.main]]
-      identifier = "blog"
-      name = "貼文"
-      url = "/blog/"
-      weight = 10
+   # [[menu.main]]
+   #   identifier = "blog"
+   #   name = "貼文"
+   #   url = "/blog/"
+   #   weight = 10
 
     [[menu.main]]
       identifier = "archives"
