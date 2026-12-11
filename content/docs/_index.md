@@ -6,8 +6,8 @@ TocOpen: false
 
 
 歡迎來到 **筆記區** 📘  
-## 我的所有網站工具
-[https://kaiblog.is-a.dev/docs/tools](/docs/tools)
+
+
 ### 工具
 
 - [超強翻譜神器 V2](/docs/tools/scoreflow.v2/)
