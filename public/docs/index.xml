@@ -990,6 +990,11 @@ To Next Key Change&lt;/p&gt;</description></item><item><title>小節屬性工具
 &lt;code&gt;Fusion.zip&lt;/code&gt;
 在裡面有 Template 資料夾
 該資料夾裡面有 ResolvePackV2.drfx&lt;/p&gt;</description></item><item><title>更新紀錄</title><link>http://localhost:1313/docs/update/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>http://localhost:1313/docs/update/</guid><description>&lt;h1 id="-更新紀錄-update"&gt;⬆︎ 更新紀錄 &lt;code&gt;/update&lt;/code&gt;&lt;/h1&gt;
+&lt;h2 id="22-2026-12-11"&gt;#22 2026-12-11&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;新增最新影片/公告(/nof)&lt;/li&gt;
+&lt;li&gt;新增部落卷(/roll)/更多(/more) 頁面&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2 id="21-2026-11-03"&gt;#21 2026-11-03&lt;/h2&gt;
 &lt;p&gt;更改主題 Docsaurus to HUGO&lt;/p&gt;
 &lt;h2 id="20-2026-10-28"&gt;#20 2026-10-28&lt;/h2&gt;
@@ -1003,14 +1008,7 @@ To Next Key Change&lt;/p&gt;</description></item><item><title>小節屬性工具
 &lt;h2 id="16-2026-09-18"&gt;#16 2026-09-18&lt;/h2&gt;
 &lt;p&gt;Blog 嚴禁出現 &lt;code&gt;tags: []&lt;/code&gt;&lt;br&gt;
 每個月加入 &amp;ldquo;隨機主題&amp;rdquo; 預計每個月的 18 號舉行！&lt;br&gt;
-更新 Ver2.0 五月天阿信相片館！&lt;/p&gt;
-&lt;h2 id="15-2026-08-22"&gt;#15 2026-08-22&lt;/h2&gt;
-&lt;p&gt;使用 自行架設的表單系統進行驗證 &lt;code&gt;/Verify&lt;/code&gt;&lt;/p&gt;
-&lt;h2 id="14-2026-08-12"&gt;#14 2026-08-12&lt;/h2&gt;
-&lt;p&gt;移除 Email + 首頁修改
-kaistudio update !&lt;/p&gt;
-&lt;h2 id="13-2026-08-02"&gt;#13 2026-08-02&lt;/h2&gt;
-&lt;p&gt;新增 ashin.HTML 相片館網頁&lt;/p&gt;</description></item><item><title>筆記首頁</title><link>http://localhost:1313/docs/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>http://localhost:1313/docs/</guid><description>&lt;p&gt;歡迎來到 &lt;strong&gt;筆記區&lt;/strong&gt; 📘&lt;/p&gt;
+更新 Ver2.0 五月天阿信相片館！&lt;/p&gt;</description></item><item><title>筆記首頁</title><link>http://localhost:1313/docs/</link><pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate><guid>http://localhost:1313/docs/</guid><description>&lt;p&gt;歡迎來到 &lt;strong&gt;筆記區&lt;/strong&gt; 📘&lt;/p&gt;
 &lt;h2 id="我的所有網站工具"&gt;我的所有網站工具&lt;/h2&gt;
 &lt;p&gt;&lt;a href="http://localhost:1313/docs/tools"&gt;https://kaiblog.is-a.dev/docs/tools&lt;/a&gt;&lt;/p&gt;
 &lt;h3 id="工具"&gt;工具&lt;/h3&gt;
