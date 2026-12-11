@@ -6,7 +6,7 @@ hideMeta: true
 ShowToc: false
 TocOpen: false
 ShowPostNavLinks: false
-description: "YouTube 最新影片，馬上更新"
+date: 2026-12-11T10:30:00+08:00
 ---
 
 > KAI BLOG 最新公告/更新都在這裡！
