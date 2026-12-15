@@ -229,22 +229,3 @@ img.photo-border {
 }
 
 
-/* 首頁公告連結 */
-.home-info .entry-content a[href^="/anc"] {
-  display: inline-block;
-  margin-top: 0.75rem;
-  box-shadow: none;
-  color: #429EEE;
-  font-weight: 700;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 4px;
-}
-
-.home-info .entry-content a[href^="/anc"]::after {
-  content: " →";
-}
-
-.home-info .entry-content a[href^="/anc"]:hover {
-  opacity: 0.75;
-}
