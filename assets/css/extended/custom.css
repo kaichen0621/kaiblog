@@ -227,3 +227,51 @@ img.photo-border {
   font-size: 13px;
   text-align: center;
 }
+
+
+/* 首頁公告條：「最新公告在這邊」 */
+.home-info .entry-content a[href^="/anc"] {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: 1rem;
+  padding: 0.8rem 1rem;
+  background: rgba(66, 158, 238, 0.12);
+  border: 1px solid rgba(66, 158, 238, 0.35);
+  border-left: 5px solid #429EEE;
+  border-radius: 12px;
+  box-shadow: none;
+  color: var(--primary);
+  font-weight: 700;
+  line-height: 1.45;
+  text-decoration: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.home-info .entry-content a[href^="/anc"]::after {
+  content: "→";
+  margin-left: auto;
+  color: #429EEE;
+  font-size: 1.1rem;
+}
+
+.home-info .entry-content a[href^="/anc"]:hover {
+  background: rgba(66, 158, 238, 0.2);
+  transform: translateY(-1px);
+}
+
+.home-info .entry-content a[href^="/anc"]:focus-visible {
+  outline: 3px solid rgba(66, 158, 238, 0.45);
+  outline-offset: 3px;
+}
+
+body.dark .home-info .entry-content a[href^="/anc"] {
+  background: rgba(66, 158, 238, 0.16);
+}
+
+@media (max-width: 600px) {
+  .home-info .entry-content a[href^="/anc"] {
+    padding: 0.75rem 0.85rem;
+    font-size: 0.95rem;
+  }
+}
