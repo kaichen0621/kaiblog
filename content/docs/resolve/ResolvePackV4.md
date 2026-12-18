@@ -9,17 +9,20 @@ tags: [達芬奇模板]
 date: 2026-04-05T08:00:00
 series: ["DaVinci Resolve"]
 ---
-> 發布時間：04-05
+> 發布時間：2026-04-05
+> 更新日期：2026-12-18
 # 達芬奇模板V4
 重磅更新來了！ `ResolveV4Pack`
 替達芬奇製作出許多模板，均為免費模板
-:::danger 趕快下載
 
-<a href="https://kaiblog.itch.io/resolveV4pack" className="custom-btn" target="_blank">🔥 ITCH 下載 V4 超推薦！！</a>
+
+### 趕快下載
+
+<a href="https://kaiblog.itch.io/resolveV4pack" className="custom-btn" target="_blank">1. 🔥 ITCH 下載 V4 超推薦！！</a>
 
 
 2. [✨ MediaFire 下載 V4](https://www.mediafire.com/file/cc8ipkm9b2az1my/ResolveV4.zip/file)
-:::
+
 
 **相信我，他們都比 Google Drive 好！**
 
@@ -36,12 +39,14 @@ And so much more !
 
 ## ResolveV4Pack 安裝說明
 
-## 1.安裝模板
+### 1.安裝模板
 
-### 步驟一：找到資料夾內的 KAISTUDIO.drfx  
+步驟一：找到資料夾內的 KAISTUDIO.drfx  
 
-### 步驟二：安裝！
-- 方式一：直接雙擊 `KAISTUDIO.drfx`，這將會開啟 Resolve 。  
+步驟二：安裝！
+
+- 方式一：直接雙擊 `KAISTUDIO.drfx`，這將會開啟 Resolve 。 
+ 
 接著，選擇安裝，重啟達芬奇
 **可能會出現未知錯誤，可嘗試方式二或著給 Resolve 權限！**
 
