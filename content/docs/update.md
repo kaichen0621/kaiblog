@@ -5,6 +5,10 @@ TocOpen: false
 ---
 
 # ⬆︎ 更新紀錄 `/update`
+
+## #23 2026-12-18
+網址更新啦：https://kaiblog.dpdns.org/
+
 ## #22 2026-12-11
 - 新增最新影片/公告(/nof)
 - 新增部落卷(/roll)/更多(/more) 頁面

@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fa">
+<title>PDF Clear｜文件清晰化</title>
+<style>
+:root{color-scheme:light;--blue:#429eee;--ink:#17202b;--muted:#778392;--line:#e7ebf0;--panel:#fff;--bg:#f5f7fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{max-width:1040px;margin:auto;padding:30px 22px 18px}h1{font-size:28px;letter-spacing:-.7px;margin:0 0 4px}header p{color:var(--muted);margin:0}
+main{max-width:1040px;margin:auto;padding:8px 22px 48px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.drop{border:1.5px dashed #b8c6d5;background:#fbfdff;border-radius:16px;padding:28px 16px;text-align:center;cursor:pointer;transition:.2s}
+.drop.drag{border-color:var(--blue);background:#f1f8ff}.drop strong{display:block;font-size:17px}.drop small{color:var(--muted)}
+button,.filebtn{border:0;border-radius:12px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf4fa;color:#246ca7}.quiet{background:#f0f2f5;color:#384454}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+label{display:flex;justify-content:space-between;gap:12px;font-weight:600;font-size:14px;margin-bottom:8px}
+input[type=range]{width:100%;accent-color:var(--blue)}.hint{font-size:12px;color:var(--muted);margin-top:5px}
+.options{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.check{display:flex;align-items:center;gap:8px;font-size:14px;color:#384454}.check input{accent-color:var(--blue);width:17px;height:17px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.status{color:var(--muted);font-size:13px}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}.preview figure{margin:0;min-width:0}.preview figcaption{font-size:12px;color:var(--muted);margin-bottom:7px}.canvaswrap{background:#edf0f4;border-radius:12px;min-height:150px;display:grid;place-items:center;overflow:hidden}.canvaswrap canvas{display:block;max-width:100%;height:auto;max-height:520px}
+.progress{height:7px;background:#edf0f4;border-radius:20px;overflow:hidden;margin-top:12px}.bar{height:100%;width:0;background:var(--blue);transition:width .2s}
+.note{font-size:12px;color:var(--muted);line-height:1.6}.hidden{display:none!important}
+@media(max-width:620px){header{padding:24px 16px 12px}main{padding:8px 14px 32px}.card{padding:16px;border-radius:17px}.controls,.preview{grid-template-columns:1fr}.canvaswrap canvas{max-height:360px}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<header><h1>PDF Clear</h1><p>把掃描講義整理成白底、深色文字的清晰文件。</p></header>
+<main>
+<section class="card">
+  <div class="drop" id="drop">
+    <strong>把 PDF 拖曳到這裡</strong>
+    <small>或點擊選擇檔案｜僅在你的瀏覽器本機處理</small>
+    <div style="margin-top:15px"><button type="button" id="pick">選擇 PDF</button></div>
+    <input id="file" type="file" accept="application/pdf" class="hidden">
+  </div>
+  <div class="toolbar" style="margin-top:16px"><span id="filename" class="status">尚未選擇檔案</span><span id="pages" class="status"></span></div>
+</section>
+<section class="card">
+  <div class="toolbar"><strong>清晰化設定</strong><span class="status">可先預覽，再匯出</span></div>
+  <div class="controls">
+    <div><label for="threshold">黑白門檻 <output id="thresholdVal">172</output></label><input id="threshold" type="range" min="90" max="235" value="172"><div class="hint">越低越容易保留灰階；越高背景越白，但細字可能變淡。</div></div>
+    <div><label for="contrast">文字對比 <output id="contrastVal">1.25</output></label><input id="contrast" type="range" min="1" max="2.2" step=".05" value="1.25"><div class="hint">提高文字與紙張的明暗差異。</div></div>
+    <div><label for="brightness">紙張亮度 <output id="brightnessVal">12</output></label><input id="brightness" type="range" min="-30" max="50" value="12"><div class="hint">適度提亮灰底與拍攝陰影。</div></div>
+    <div><label for="scale">輸出清晰度 <output id="scaleVal">2.0×</output></label><input id="scale" type="range" min="1.2" max="3" step=".2" value="2"><div class="hint">越高越清楚，也越耗記憶體與處理時間。</div></div>
+  </div>
+  <div class="options">
+    <label class="check"><input type="checkbox" id="bw" checked> 白底黑字（黑白化）</label>
+    <label class="check"><input type="checkbox" id="deskew" checked> 自動偵測並扶正輕微歪斜</label>
+  </div>
+  <p class="note">自動扶正適合一般掃描文字頁的「小角度旋轉」。它不是透視變形校正；若手機拍攝造成梯形、近大遠小，仍可能需要專門的透視校正。</p>
+</section>
+<section class="card">
+  <div class="toolbar"><strong>預覽</strong><div style="display:flex;gap:8px"><button class="secondary" id="previewBtn" disabled>產生預覽</button><button id="exportBtn" disabled>匯出清晰 PDF</button></div></div>
+  <div class="preview">
+    <figure><figcaption>原始頁面</figcaption><div class="canvaswrap"><canvas id="original"></canvas></div></figure>
+    <figure><figcaption>清晰化結果</figcaption><div class="canvaswrap"><canvas id="result"></canvas></div></figure>
+  </div>
+  <div class="progress"><div class="bar" id="bar"></div></div>
+  <div class="toolbar" style="margin-top:10px"><span id="status" class="status">請先選擇 PDF。</span><span id="pageStatus" class="status"></span></div>
+</section>
+<section class="card">
+<strong>使用與隱私</strong>
+<p class="note">PDF 會在目前裝置的瀏覽器中處理，不會上傳到本網站。第一次開啟需要網路載入 PDF.js 與 jsPDF；成功載入後，這個頁面會把程式庫暫存在瀏覽器記憶體中，但目前版本尚未保證重新開啟時完全離線。匯出結果是高解析度影像型 PDF，原 PDF 的可搜尋文字層、超連結與表單不會保留。建議先用少量頁面測試效果。</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs" type="module"></script>
+<script type="module">
+import * as pdfjsLib from "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.min.mjs";
+import { jsPDF } from "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.es.min.js";
+pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/pdf.worker.min.mjs";
+const $=id=>document.getElementById(id);
+let pdf=null, fileName="document.pdf", currentPage=1, renderedOriginal=null, processed=null;
+const status=t=>$("status").textContent=t;
+function updateLabels(){["threshold","contrast","brightness","scale"].forEach(id=>$(id+"Val").textContent=$(id).value+(id==="scale"?"×":""))}
+["threshold","contrast","brightness","scale"].forEach(id=>$(id).addEventListener("input",updateLabels));
+$("pick").onclick=()=>$("file").click();
+$("drop").onclick=e=>{if(e.target.id!=="pick")$("file").click()};
+$("drop").ondragover=e=>{e.preventDefault();$("drop").classList.add("drag")};
+$("drop").ondragleave=()=>$("drop").classList.remove("drag");
+$("drop").ondrop=e=>{e.preventDefault();$("drop").classList.remove("drag");if(e.dataTransfer.files[0])loadFile(e.dataTransfer.files[0])};
+$("file").onchange=e=>{if(e.target.files[0])loadFile(e.target.files[0])};
+async function loadFile(file){
+ if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf")){status("請選擇 PDF 檔案。");return}
+ try{status("正在讀取 PDF…");fileName=file.name;const bytes=await file.arrayBuffer();pdf=await pdfjsLib.getDocument({data:bytes}).promise;currentPage=1;
+ $("filename").textContent=file.name;$("pages").textContent=pdf.numPages+" 頁";$("previewBtn").disabled=false;$("exportBtn").disabled=false;
+ await preview();status("PDF 載入完成。");}catch(e){console.error(e);status("讀取失敗，請確認 PDF 沒有損毀或密碼保護。")}
+}
+async function drawPage(pageNo,scale){
+ const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale});
+ const c=document.createElement("canvas");c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height);
+ await page.render({canvasContext:c.getContext("2d",{willReadFrequently:true}),viewport}).promise;return c;
+}
+function scoreAngle(data,w,h,angle){
+ const rad=angle*Math.PI/180, cos=Math.cos(rad),sin=Math.sin(rad), bins=new Float64Array(h+Math.ceil(Math.abs(w*sin))+4);
+ for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){
+  const i=(y*w+x)*4, lum=(data[i]+data[i+1]+data[i+2])/3;
+  if(lum<150){const yy=Math.round((y-h/2)*cos-(x-w/2)*sin+h/2);if(yy>=0&&yy<bins.length)bins[yy]++}
+ }
+ let mean=0;for(const v of bins)mean+=v;mean/=bins.length;
+ let variance=0;for(const v of bins)variance+=(v-mean)*(v-mean);
+ return variance/bins.length;
+}
+function detectSkew(canvas){
+ const ctx=canvas.getContext("2d",{willReadFrequently:true}),w=canvas.width,h=canvas.height;
+ const maxW=850,ratio=Math.min(1,maxW/w),sw=Math.round(w*ratio),sh=Math.round(h*ratio),small=document.createElement("canvas");small.width=sw;small.height=sh;
+ const sctx=small.getContext("2d",{willReadFrequently:true});sctx.drawImage(canvas,0,0,sw,sh);
+ const d=sctx.getImageData(0,0,sw,sh).data;let best=0,bestScore=-1;
+ for(let a=-5;a<=5.001;a+=.25){const sc=scoreAngle(d,sw,sh,a);if(sc>bestScore){bestScore=sc;best=a}}
+ return Math.abs(best)<.3?0:best;
+}
+function rotateCanvas(src,angle){
+ if(!angle)return src;const rad=angle*Math.PI/180,cos=Math.abs(Math.cos(rad)),sin=Math.abs(Math.sin(rad));
+ const c=document.createElement("canvas");c.width=Math.ceil(src.width*cos+src.height*sin);c.height=Math.ceil(src.width*sin+src.height*cos);
+ const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.translate(c.width/2,c.height/2);x.rotate(rad);x.drawImage(src,-src.width/2,-src.height/2);return c;
+}
+function enhance(src){
+ const c=document.createElement("canvas");c.width=src.width;c.height=src.height;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(src,0,0);
+ const im=x.getImageData(0,0,c.width,c.height),d=im.data,threshold=+$("threshold").value,contrast=+$("contrast").value,brightness=+$("brightness").value,bw=$("bw").checked;
+ for(let i=0;i<d.length;i+=4){
+  let v=.299*d[i]+.587*d[i+1]+.114*d[i+2];v=(v-128)*contrast+128+brightness;v=Math.max(0,Math.min(255,v));
+  if(bw)v=v>threshold?255:0;
+  d[i]=d[i+1]=d[i+2]=v;
+ }
+ x.putImageData(im,0,0);return c;
+}
+function showCanvas(target,src){target.width=src.width;target.height=src.height;target.getContext("2d").drawImage(src,0,0)}
+async function processPage(no,previewOnly=false){
+ const scale=previewOnly?Math.min(1.5,+$("scale").value):+$("scale").value;
+ let src=await drawPage(no,scale);const angle=$("deskew").checked?detectSkew(src):0;
+ if(angle)src=rotateCanvas(src,-angle);
+ const out=enhance(src);return {src,out,angle};
+}
+async function preview(){
+ if(!pdf)return;status("正在產生第 "+currentPage+" 頁預覽…");
+ try{const r=await processPage(currentPage,true);renderedOriginal=r.src;processed=r.out;showCanvas($("original"),r.src);showCanvas($("result"),r.out);$("pageStatus").textContent="第 "+currentPage+" / "+pdf.numPages+" 頁｜扶正 "+r.angle.toFixed(2)+"°";status("預覽完成。調整設定後可再次預覽。")}
+ catch(e){console.error(e);status("預覽失敗："+e.message)}
+}
+$("previewBtn").onclick=preview;
+$("exportBtn").onclick=async()=>{
+ if(!pdf)return;const btn=$("exportBtn");btn.disabled=true;$("previewBtn").disabled=true;
+ try{
+  const first=await processPage(1,false),portrait=first.out.height>=first.out.width;
+  const doc=new jsPDF({orientation:portrait?"p":"l",unit:"pt",format:[first.out.width,first.out.height],compress:true});
+  const total=pdf.numPages;
+  for(let i=1;i<=total;i++){
+   status("正在處理第 "+i+" / "+total+" 頁…");$("bar").style.width=(i/total*100)+"%";$("pageStatus").textContent="請保持頁面開啟";
+   const r=i===1?first:await processPage(i,false);
+   if(i>1)doc.addPage([r.out.width,r.out.height],r.out.height>=r.out.width?"p":"l");
+   const data=r.out.toDataURL("image/jpeg",.94);doc.addImage(data,"JPEG",0,0,r.out.width,r.out.height,undefined,"FAST");
+   if(i===1){showCanvas($("original"),r.src);showCanvas($("result"),r.out)}
+   await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  const outName=fileName.replace(/\.pdf$/i,"")+"_clear.pdf";doc.save(outName);status("完成！已匯出 "+outName);$("bar").style.width="100%";
+ }catch(e){console.error(e);status("匯出失敗："+e.message+"。可降低輸出清晰度後重試。")}
+ finally{btn.disabled=false;$("previewBtn").disabled=false}
+};
+</script>
+</body></html>
