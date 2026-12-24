@@ -119,7 +119,7 @@ summaryLength = 140
   ShowWordCounts = true
   ShowLastMod = true
   ShowToc = true
-  TocOpen = true
+  TocOpen = false
   comments = true
 
   [params.homeInfoParams]
