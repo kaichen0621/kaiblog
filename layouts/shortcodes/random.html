@@ -3,7 +3,7 @@
 {{ $urls := slice }}
 
 {{ range site.RegularPages }}
-  {{ if in (slice "blog" "posts" "docs") .Section }}
+  {{ if in (slice "blog") .Section }}
     {{ $urls = $urls | append .RelPermalink }}
   {{ end }}
 {{ end }}
@@ -12,7 +12,7 @@
   <h2>正在挑選文章...</h2>
 
   <p id="random-status">
-    從日記、貼文與文件中隨機挑選
+    從部落格中隨機挑選文章
   </p>
 
   <div class="random-loading">
