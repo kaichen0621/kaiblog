@@ -7,9 +7,13 @@ pagination_next: null
 pagination_previous: null
 authors: [KAI]
 ---
-####  <a href="/vocab-quiz-b5l3.html">B5L3L4二段複習單字</a>
+####  <a href="/vocab-quiz-b5l3.html">B5L3L4三段複習單字</a>
 
 這網站可以讓你必勝學校的單字填空，把握基本分！
+
+####  <a href="/vocab-online.html">B5L3L4朋友狂歡版</a>
+
+這網站可以讓你必勝學校的單字填空，把握基本分！全新朋友狂歡版正式進入測試階段
 
 
 ### <a href="/BVE.html">BVE Route Studio</a>
