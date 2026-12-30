@@ -1,4 +1,11 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>龍騰 B5 U3–U4 單字測驗</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{--bg:#000;--fg:#fff;--muted:#ddd;--line:#333;--ctl:#080808;--cl:#555;--primary:#429eee;--on:#000;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}body.light{--bg:#f6f7f9;--fg:#111;--muted:#444;--line:#cfd4da;--ctl:#fff;--cl:#9aa3ad}main{max-width:780px;margin:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}h1{font-size:clamp(25px,6vw,36px);margin:12px 0}h2{font-size:20px;margin:4px 0 8px}p{line-height:1.6;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}button,select,input{font:inherit;border-radius:10px;padding:13px;color:var(--fg);background:var(--ctl);border:1px solid var(--cl);touch-action:manipulation}button{cursor:pointer;font-weight:700;min-height:52px}button:active{transform:scale(.98)}button.primary{background:var(--primary);border-color:var(--primary);color:var(--on)}button:disabled{opacity:.45;transform:none}select{width:100%;min-height:52px}label{display:block;margin:12px 0 6px}.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{background:var(--primary);border-color:var(--primary);color:var(--on)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}#quiz,#result,#settings,#after{display:none}#bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}#bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}#status{font-weight:700}#unit{color:var(--primary);font-weight:700;margin-top:14px}#question{font-size:clamp(20px,5.4vw,26px);font-weight:600;line-height:1.55;margin:10px 0;overflow-wrap:break-word}.blank{color:var(--primary);letter-spacing:2px;white-space:nowrap}#hint{color:var(--muted);font-size:17px;letter-spacing:1px;min-height:1.5em}input[type=text]{width:100%;font-size:20px;background:var(--ctl);border-color:var(--fg)}#answer:focus{outline:2px solid var(--primary)}#options{display:grid;gap:10px;margin-top:12px}#options button{text-align:left;font-size:19px;min-height:58px;padding:14px}#options button small{display:block;color:var(--muted);font-size:15px;margin-top:3px}#options button.right{background:#087c27;border-color:#087c27;color:#fff}#options button.wrong{background:#a80018;border-color:#a80018;color:#fff}#options button.right small,#options button.wrong small{color:#eee}#skip{width:100%;margin-top:10px}#feedback{display:none;padding:16px;border-radius:10px;border:2px solid var(--fg);margin-top:12px;font-size:18px;line-height:1.6;white-space:pre-line;color:#fff}#feedback.good{background:#087c27}#feedback.bad{background:#a80018}#feedback.info{background:#155e86}#after{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.swatches{display:flex;gap:10px;margin-top:10px}.swatches button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}input[type=color]{width:100%;height:48px;padding:4px}.small{font-size:14px;color:var(--muted)}#raceHud{font-weight:700;margin-bottom:8px}#roomCode{text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:20px}#racePanel input{width:100%;margin-top:8px}</style></head><body><main><section id="home"><h1>龍騰英文 B5 U3–U4</h1><p>108 課綱｜73 字｜每輪最多 10 題，句子隨機不重複。可離線使用。</p><div class="panel"><label>測驗模式</label><div class="seg" id="modeSeg"><button data-mode="spell">拼字模式</button><button data-mode="choice">選擇題模式</button></div><label for="range">選擇測驗範圍</label><select id="range"></select><div class="actions"><button class="primary" id="start">開始 / START</button></div></div><div class="panel" id="racePanel"><label>與朋友連線比賽</label><p class="small">房主先選好拼字／選擇題與範圍，再建立房間，把房間碼給朋友。雙方同題比賽，答對越多、時間越短獲勝。連線需要網路。</p><input id="playerName" placeholder="你的名字" maxlength="12"><div class="actions"><button class="primary" id="hostBtn">建立房間</button><button id="copyBtn" style="display:none">複製房間碼</button></div><input id="roomCode" placeholder="輸入房間碼" maxlength="6" autocomplete="off" autocapitalize="characters"><div class="actions"><button id="joinBtn">加入房間</button></div><p class="small" id="raceStatus"></p></div><div class="actions"><button id="settingsBtn">⚙ 設定</button></div><div class="panel" id="settings"><label for="theme">主題</label><select id="theme"><option value="dark">深色</option><option value="light">淺色</option></select><label for="level">難易度</label><select id="level"><option value="easy">簡單（中文提示）</option><option value="normal">普通（大考提示）</option><option value="hard">困難（少提示）</option></select><label for="color">主色</label><input type="color" id="color" value="#429eee"><div class="swatches" id="swatches"></div><h2 style="margin-top:20px">學習模式</h2><p class="small">先依情境推測意思，再換一句確認用法；不用拼字，答錯可再試一次。</p><div class="actions"><button class="primary" id="learnStart">開始學習</button></div></div></section><section id="quiz"><div id="raceHud"></div><div id="status"></div><div id="bar"><i></i></div><div id="unit"></div><div id="question"></div><div id="hint"></div><form id="form" autocomplete="off"><input id="answer" type="text" placeholder="輸入英文單字" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><div class="actions"><button class="primary">送出答案</button></div></form><div id="options"></div><button id="skip">跳過</button><div id="feedback" role="status" aria-live="polite"></div><div class="actions" id="after"><button id="speak">🔊 聽正確單字發音</button><button id="next" class="primary">下一題 →</button></div><p id="speechStatus" class="small"></p></section><section id="result" class="panel"><h1 id="resultTitle">測驗完成！</h1><p id="score"></p><p id="raceResult"></p><div id="review"></div><div class="actions"><button id="again" class="primary">再來一輪</button><button id="back">返回首頁</button></div></section></main><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script>
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>龍騰 B5 U3–U4 單字測驗</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}body{--bg:#000;--fg:#fff;--muted:#ddd;--line:#333;--ctl:#080808;--cl:#555;--primary:#429eee;--on:#000;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}body.light{--bg:#f6f7f9;--fg:#111;--muted:#444;--line:#cfd4da;--ctl:#fff;--cl:#9aa3ad}main{max-width:780px;margin:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}h1{font-size:clamp(25px,6vw,36px);margin:12px 0}h2{font-size:20px;margin:4px 0 8px}p{line-height:1.6;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}button,select,input{font:inherit;border-radius:10px;padding:13px;color:var(--fg);background:var(--ctl);border:1px solid var(--cl);touch-action:manipulation}button{cursor:pointer;font-weight:700;min-height:52px}button:active{transform:scale(.98)}button.primary{background:var(--primary);border-color:var(--primary);color:var(--on)}button:disabled{opacity:.45;transform:none}select{width:100%;min-height:52px}label{display:block;margin:12px 0 6px}.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{background:var(--primary);border-color:var(--primary);color:var(--on)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}#quiz,#result,#settings,#racePage,#waiting,#after{display:none}#bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}#bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}#status{font-weight:700}#unit{color:var(--primary);font-weight:700;margin-top:14px}#question{font-size:clamp(20px,5.4vw,26px);font-weight:600;line-height:1.55;margin:10px 0;overflow-wrap:break-word}.blank{color:var(--primary);letter-spacing:2px;white-space:nowrap}#hint{color:var(--muted);font-size:17px;letter-spacing:1px;min-height:1.5em}input[type=text]{width:100%;font-size:20px;background:var(--ctl);border-color:var(--fg)}#answer:focus{outline:2px solid var(--primary)}#options{display:grid;gap:10px;margin-top:12px}#options button{text-align:left;font-size:19px;min-height:58px;padding:14px}#options button small{display:block;color:var(--muted);font-size:15px;margin-top:3px}#options button.right{background:#087c27;border-color:#087c27;color:#fff}#options button.wrong{background:#a80018;border-color:#a80018;color:#fff}#options button.right small,#options button.wrong small{color:#eee}#skip{width:100%;margin-top:10px}#feedback{display:none;padding:16px;border-radius:10px;border:2px solid var(--fg);margin-top:12px;font-size:18px;line-height:1.6;white-space:pre-line;color:#fff}#feedback.good{background:#087c27}#feedback.bad{background:#a80018}#feedback.info{background:#155e86}#after{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.swatches{display:flex;gap:10px;margin-top:10px}.swatches button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}input[type=color]{width:100%;height:48px;padding:4px}.small{font-size:14px;color:var(--muted)}#raceHud{font-weight:700;margin-bottom:8px}#roomCode{text-transform:uppercase;letter-spacing:3px;text-align:center;font-size:20px}#racePage input{width:100%;margin-top:8px}#roomCodeText{font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;color:var(--primary);margin:12px 0 4px}.divider{text-align:center;color:var(--muted);margin:18px 0 4px}#oppBar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:6px 0 10px}#oppBar i{display:block;height:100%;width:0;background:#f59e0b;transition:width .3s}#waiting{text-align:center;padding:36px 16px}#raceResult{font-size:19px;font-weight:700;color:var(--fg)}</style></head><body><main>
+<section id="home"><h1>龍騰英文 B5 U3–U4</h1><p>108 課綱｜73 字｜每輪最多 10 題，句子隨機不重複。可離線使用。</p><div class="panel"><label>測驗模式</label><div class="seg" id="modeSeg"><button data-mode="spell">拼字模式</button><button data-mode="choice">選擇題模式</button></div><label for="range">選擇測驗範圍</label><select id="range"></select><div class="actions"><button class="primary" id="start">開始 / START</button></div></div><div class="actions"><button id="raceBtn">🏁 連線比賽</button><button id="settingsBtn">⚙ 設定</button></div></section>
+<section id="racePage"><div class="actions"><button class="backHome">← 返回首頁</button></div><h1>連線比賽</h1><div class="panel"><label for="playerName">你的名字</label><input id="playerName" placeholder="輸入名字" maxlength="12"><p class="small">房主先在首頁選好拼字／選擇題與範圍，再建立房間。雙方同題比賽，答對越多、時間越短獲勝。連線需要網路。</p><div class="actions"><button class="primary" id="hostBtn">建立房間</button></div><div id="roomBox" style="display:none"><div id="roomCodeText"></div><p class="small" id="roomExpiry" style="text-align:center"></p><div class="actions"><button id="copyLinkBtn">複製邀請連結</button><button id="copyBtn">複製房間碼</button><button id="shareBtn">分享</button></div></div><div class="divider">— 或加入朋友的房間 —</div><input id="roomCode" placeholder="輸入房間碼" maxlength="6" autocomplete="off" autocapitalize="characters"><div class="actions"><button id="joinBtn">加入房間</button></div><p class="small" id="raceStatus"></p></div></section>
+<section id="settings"><div class="actions"><button class="backHome">← 返回首頁</button></div><h1>設定</h1><div class="panel"><label for="theme">主題</label><select id="theme"><option value="dark">深色</option><option value="light">淺色</option></select><label for="level">難易度</label><select id="level"><option value="easy">簡單（中文提示）</option><option value="normal">普通（大考提示）</option><option value="hard">困難（少提示）</option></select><label for="color">主色</label><input type="color" id="color" value="#429eee"><div class="swatches" id="swatches"></div></div></section>
+<section id="quiz"><div id="raceHud"></div><div id="status"></div><div id="bar"><i></i></div><div id="oppBar"><i></i></div><div id="unit"></div><div id="question"></div><div id="hint"></div><form id="form" autocomplete="off"><input id="answer" type="text" placeholder="輸入英文單字" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><div class="actions"><button class="primary">送出答案</button></div></form><div id="options"></div><button id="skip">跳過</button><div id="feedback" role="status" aria-live="polite"></div><div class="actions" id="after"><button id="speak">🔊 聽正確單字發音</button><button id="next" class="primary">下一題 →</button></div><p id="speechStatus" class="small"></p></section>
+<section id="waiting" class="panel"><h1>⏳ 等待對手完成</h1><p id="waitingInfo"></p><p class="small">雙方都完成後，才會一起公佈結果。</p><div class="actions"><button id="leaveRace">離開比賽</button></div></section>
+<section id="result" class="panel"><h1 id="resultTitle">測驗完成！</h1><p id="score"></p><p id="raceResult"></p><p class="small" id="roomNote"></p><div id="review"></div><div class="actions"><button id="again" class="primary">再來一輪</button><button id="back">返回首頁</button></div></section>
+</main><script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script><script>
 const W=`differ|相異；不同意|31|Although ~two reports describe ~same event, they ____ &details #could change how readers understand what happened.|The twins look almost identical, but their personalities ____ so much #teachers rarely confuse them after spending +little time with both.
 differentiate|區分；辨別|32|When ~two species look nearly identical, even experienced researchers may need DNA evidence %____ between them with confidence.|A good manager should be able %____ between +temporary drop &performance @a more problem #requires immediate action.
 crew|全體工作人員|31|After ~storm damaged part $~ship, ~____ worked through ~night %repair ~equipment @keep everyone on board safe.|The film ____ arrived before sunrise so #ecamera, light, @microphone would be ready when ~actors reached ~set.
@@ -78,7 +85,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let set=Object.assign({theme:'dark',level:'normal',color:'#429eee',mode:'spell'},store.get('vocabSettings',{}));
 let last=store.get('vocabLastSentence',{}),deck=[],idx=0,score=0,history=[],locked=false,mode='spell',stage=0,tries=0,opts=[];
-let race={on:false,host:false,peer:null,conn:null,code:'',me:'',opp:'對手',oppAnswered:0,oppScore:0,oppDone:false,oppTime:0,startAt:0,timer:null,finished:false,myTime:0};
+let race={on:false,host:false,peer:null,conn:null,code:'',me:'',opp:'對手',oppAnswered:0,oppScore:0,oppDone:false,oppTime:0,startAt:0,timer:null,finished:false,myTime:0,expiresAt:0,expiryTimer:null,oppLeft:false};
 function apply(){
 document.body.classList.toggle('light',set.theme=='light');
 document.body.style.setProperty('--primary',set.color);
@@ -89,7 +96,9 @@ MB.forEach(b=>b.classList.toggle('on',b.dataset.mode==set.mode));
 store.set('vocabSettings',set);
 }
 ['#429eee','#22c55e','#f59e0b','#ef4444','#a855f7'].forEach(c=>{const b=document.createElement('button');b.style.background=c;b.onclick=()=>{set.color=c;apply()};$('swatches').append(b)});
-$('settingsBtn').onclick=()=>{const p=$('settings');p.style.display=p.style.display=='block'?'none':'block'};
+$('settingsBtn').onclick=()=>location.hash='#/settings';
+$('raceBtn').onclick=()=>location.hash='#/race';
+document.querySelectorAll('.backHome').forEach(b=>b.onclick=()=>location.hash='#/');
 ['theme','level','color'].forEach(k=>$(k).oninput=e=>{set[k]=e.target.value;apply()});
 const MB=document.querySelectorAll('#modeSeg button');MB.forEach(b=>b.onclick=()=>{set.mode=b.dataset.mode;apply()});
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -106,10 +115,10 @@ function start(m,preset){
 if(!preset&&race.on)disconnectRace();
 mode=m;deck=preset||makeDeck();
 idx=score=0;history=[];
-$('home').style.display=$('result').style.display='none';$('quiz').style.display='block';stage=0;
+$('home').style.display=$('result').style.display=$('settings').style.display=$('racePage').style.display=$('waiting').style.display='none';$('quiz').style.display='block';stage=0;
 $('raceResult').textContent='';
-if(race.on){race.finished=false;race.myTime=0;race.startAt=0;race.oppAnswered=0;race.oppScore=0;race.oppDone=false;race.oppTime=0;countdown()}
-else{$('raceHud').textContent='';render()}
+if(race.on){race.finished=false;race.myTime=0;race.startAt=0;race.oppLeft=false;clearInterval(race.expiryTimer);race.oppAnswered=0;race.oppScore=0;race.oppDone=false;race.oppTime=0;countdown()}
+else{$('raceHud').textContent='';document.querySelector('#oppBar i').style.width='0';render()}
 }
 function countdown(){
 $('status').textContent='比賽即將開始';$('unit').textContent='';$('hint').textContent='';
@@ -129,27 +138,27 @@ return[...w].map((c,i)=>show.has(i)?c:'_').join('');
 }
 function distractors(x){
 let pool=W.filter(y=>y[0]!=x[0]);
-if(set.level=='hard'&&mode!='learn')pool.sort((a,b)=>((b[0][0]==x[0][0])-(a[0][0]==x[0][0]))||Math.abs(a[0].length-x[0].length)-Math.abs(b[0].length-x[0].length)),pool=pool.slice(0,12);
+if(set.level=='hard')pool.sort((a,b)=>((b[0][0]==x[0][0])-(a[0][0]==x[0][0]))||Math.abs(a[0].length-x[0].length)-Math.abs(b[0].length-x[0].length)),pool=pool.slice(0,12);
 const out=[],seen=new Set([x[1]]);
 for(const y of shuffle(pool.slice())){if(seen.has(y[1]))continue;seen.add(y[1]);out.push(y);if(out.length==3)break}
 return out;
 }
 function render(){
-locked=false;tries=0;const it=deck[idx],x=it.x,learn=mode=='learn';
-$('status').textContent=`第 ${idx+1} / ${deck.length} ${learn?'個單字':'題'} · ${learn?'已掌握':'已答對'} ${score}`+(learn?` · ${stage?'換句確認':'推測意思'}`:'');
+locked=false;tries=0;const it=deck[idx],x=it.x;
+$('status').textContent=`第 ${idx+1} / ${deck.length} 題 · 已答對 ${score}`;
 document.querySelector('#bar i').style.width=(idx/deck.length*100)+'%';
 $('unit').textContent='U'+x[2];
-const sentence=learn&&stage?it.s2:it.s;
+const sentence=it.s;
 $('question').innerHTML=sentence.replace('_','<span class="blank">'+'_'.repeat(x[0].length)+'</span>');
 $('hint').textContent=mode=='spell'?'提示：'+hint(x[0])+(set.level=='easy'?'（'+x[1]+'）':''):'';
 $('form').style.display=mode=='spell'?'block':'none';
 $('options').innerHTML='';$('feedback').style.display='none';$('after').style.display='none';$('skip').style.display='block';$('speechStatus').textContent='';
 if(mode=='spell'){$('answer').value='';$('answer').disabled=false;setTimeout(()=>$('answer').focus(),50)}
 else{
-const meaning=learn&&!stage;opts=it.opts?it.opts.map(w=>W.find(y=>y[0]==w)):shuffle([x,...distractors(x)]);
+opts=it.opts?it.opts.map(w=>W.find(y=>y[0]==w)):shuffle([x,...distractors(x)]);
 opts.forEach(y=>{
 const b=document.createElement('button');
-b.dataset.word=y[0];b.innerHTML=meaning?y[1]:y[0]+(set.level=='easy'&&mode=='choice'?`<small>${y[1]}</small>`:'');
+b.dataset.word=y[0];b.innerHTML=y[0]+(set.level=='easy'?`<small>${y[1]}</small>`:'');
 b.onclick=()=>answerChoice(b,y);$('options').append(b);
 });
 }
@@ -158,29 +167,24 @@ scrollTo(0,0);
 function feedback(cls,text){const f=$('feedback');f.className=cls;f.style.display='block';f.textContent=text}
 function finish(ok,extra=''){
 locked=true;const x=deck[idx].x;
-if(mode!='learn'){if(ok)score++;history.push([x,ok,extra])}
+if(ok)score++;history.push([x,ok,extra]);
 $('skip').style.display='none';$('after').style.display=race.on?'none':'flex';
-$('next').textContent=mode=='learn'&&!stage?'換一句確認 →':idx==deck.length-1?'查看結果':'下一題 →';
+$('next').textContent=idx==deck.length-1?'查看結果':'下一題 →';
 if(race.on){sendRace({t:'progress',answered:history.length,score});updateRaceHud();setTimeout(next,900)}
 if(navigator.vibrate)navigator.vibrate(ok?30:[60,40,60]);
 }
 function answerChoice(btn,y){
 if(locked||btn.disabled)return;const it=deck[idx],x=it.x,ok=y[0]==x[0];
-if(mode=='learn'&&!ok&&++tries<2){
-btn.disabled=true;btn.classList.add('wrong');it.retry=true;
-feedback('info','再想一次。提示：'+hint(x[0])+(stage?'，注意前後文的詞性和搭配。':'，先看空格前後的關鍵字。'));
-return;
-}
 document.querySelectorAll('#options button').forEach(b=>{b.disabled=true;if(b.dataset.word==x[0])b.classList.add('right')});
 if(!ok){btn.classList.add('wrong');it.failed=true}
-const sentence=(mode=='learn'&&stage?it.s2:it.s).replace('_',x[0]);
+const sentence=it.s.replace('_',x[0]);
 let text=(ok?'✓ 答對！':'✕ 正確答案是 '+x[0])+'\n'+x[0]+' — '+x[1]+'\n'+sentence;
 if(mode=='choice')text+='\n\n選項意思：\n'+opts.map(y=>y[0]+' — '+y[1]).join('\n');
 feedback(ok?'good':'bad',text);finish(ok,y[0]);
 }
 function submit(skip){
 if(locked)return;const x=deck[idx].x,a=$('answer').value.trim().toLowerCase();
-if(mode!='spell'){ // 選擇題／學習模式跳過
+if(mode!='spell'){
 document.querySelectorAll('#options button').forEach(b=>b.disabled=true);
 deck[idx].failed=true;
 feedback('bad','✕ 已跳過\n正確單字：'+x[0]+'\n中文釋義：'+x[1]);finish(false,'（跳過）');return;
@@ -191,15 +195,29 @@ feedback(ok?'good':'bad',(ok?'✓ 答對！':skip?'✕ 已跳過':'✕ 答錯')+
 finish(ok,skip?'（跳過）':a);
 }
 function next(){
-if(mode=='learn'&&!stage){stage=1;render();return}
-if(mode=='learn'){const it=deck[idx];if(!it.failed)score++;history.push([it.x,!it.failed,it.failed?'未完全掌握':it.retry?'曾答錯再試':''])}
 if(++idx<deck.length){stage=0;render();return}
-if(race.on&&!race.finished){race.finished=true;race.myTime=(performance.now()-race.startAt)/1000;clearInterval(race.timer);sendRace({t:'done',score,time:race.myTime})}
-$('quiz').style.display='none';$('result').style.display='block';
-$('again').textContent=race.on?'再比一場':'再來一輪';showRaceResult();
-$('resultTitle').textContent=mode=='learn'?'學習完成！':'測驗完成！';
-$('score').textContent=(mode=='learn'?'掌握 ':'答對 ')+score+' / '+deck.length+(mode=='learn'?' 個單字':' 題');
+if(race.on&&!race.finished){
+race.finished=true;race.myTime=(performance.now()-race.startAt)/1000;
+clearInterval(race.timer);sendRace({t:'done',score,time:race.myTime});
+}
+if(race.on&&!race.oppDone&&!race.oppLeft){
+$('quiz').style.display='none';$('result').style.display='none';$('waiting').style.display='block';
+updateWaiting();return;
+}
+showResult();
+}
+function updateWaiting(){
+$('waitingInfo').textContent=race.opp+' 已答 '+race.oppAnswered+' / '+deck.length+' 題';
+}
+function showResult(){
+$('quiz').style.display='none';$('waiting').style.display='none';$('result').style.display='block';
+$('resultTitle').textContent='測驗完成！';
+$('score').textContent='答對 '+score+' / '+deck.length+' 題';
+$('again').textContent=race.on?'再比一場':'再來一輪';
 $('review').innerHTML=history.map((h,i)=>`<p>${i+1}. ${h[1]?'✓':'✕'} ${h[0][0]} — ${h[0][1]}${h[2]?'（'+h[2]+'）':''}</p>`).join('');
+showRaceResult();
+if(race.on&&race.host)startExpiry();
+else if(race.on)$('roomNote').textContent='再比一場不用新房間碼，房間由房主保留 30 分鐘。';
 }
 function play(url){return new Promise((res,rej)=>{const a=new Audio(url);let d=false;const t=setTimeout(()=>{if(!d){d=true;a.pause();rej()}},4000);
 a.onplaying=()=>{if(!d){d=true;clearTimeout(t);res()}};a.onerror=()=>{if(!d){d=true;clearTimeout(t);rej()}};
@@ -223,16 +241,18 @@ btn.disabled=false;
 if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
 
 function raceStatus(t){$('raceStatus').textContent=t}
-function myName(){return $('playerName').value.trim()||'玩家'}
+function myName(){const n=$('playerName').value.trim()||'玩家';store.set('vocabName',n);return n}
 function updateRaceHud(){
 if(!race.on){$('raceHud').textContent='';return}
 const sec=race.startAt?((race.finished?race.myTime:(performance.now()-race.startAt)/1000)).toFixed(1):'0.0';
 $('raceHud').textContent=`🏁 你：答對 ${score} · 已答 ${history.length}/${deck.length}　${race.opp}：答對 ${race.oppScore} · 已答 ${race.oppAnswered}/${deck.length}　⏱ ${sec} 秒`;
+if(deck.length)document.querySelector('#oppBar i').style.width=(race.oppAnswered/deck.length*100)+'%';
 }
 function sendRace(m){if(race.conn&&race.conn.open)race.conn.send(m)}
 function showRaceResult(){
 if(!race.on)return;
-if(!race.oppDone){$('raceResult').textContent=`你的成績：答對 ${score} 題 · ${race.myTime.toFixed(1)} 秒。等待 ${race.opp} 完成…`;return}
+if(race.oppLeft){$('raceResult').textContent='🏆 對手已離線，你獲勝！　你：答對 '+score+' 題 · '+race.myTime.toFixed(1)+' 秒';return}
+if(!race.oppDone)return;
 let verdict;
 if(score!=race.oppScore)verdict=score>race.oppScore?'🏆 你贏了！':'😢 你輸了';
 else if(Math.abs(race.myTime-race.oppTime)<0.05)verdict='🤝 平手！';
@@ -249,12 +269,30 @@ function onRaceData(m){
 if(!m||!m.t)return;
 if(m.t=='hello'&&race.host){race.opp=m.name||'對手';raceStatus(race.opp+' 已加入，比賽開始！');hostStartRace()}
 else if(m.t=='start'&&!race.host){
-race.opp=m.name||'對手';set.level=m.level;$('range').value=m.range;apply();
+race.opp=m.name||'對手';set.level=m.level;$('range').value=m.range;function route(){
+if(race.on&&($('quiz').style.display=='block'||$('waiting').style.display=='block'))return;
+const hash=location.hash||'#/';
+$('home').style.display=$('settings').style.display=$('racePage').style.display='none';
+$('quiz').style.display=$('result').style.display=$('waiting').style.display='none';
+if(hash=='#/settings')$('settings').style.display='block';
+else if(hash=='#/race')$('racePage').style.display='block';
+else if(hash.startsWith('#/join/')){
+const code=hash.slice(7).toUpperCase();
+$('racePage').style.display='block';$('roomCode').value=code;
+raceStatus('已帶入房間碼 '+code+'，輸入名字後按「加入房間」。');
+setTimeout(()=>$('playerName').focus(),50);
+}
+else $('home').style.display='block';
+scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('playerName').value=store.get('vocabName','');
+apply();route();
 const preset=m.deck.map(d=>{const x=W.find(y=>y[0]==d.w);return{x,s:d.s,s2:d.s,opts:d.opts,failed:false}});
 start(m.mode,preset);
 }
-else if(m.t=='progress'){race.oppAnswered=m.answered;race.oppScore=m.score;updateRaceHud()}
-else if(m.t=='done'){race.oppDone=true;race.oppScore=m.score;race.oppTime=m.time;race.oppAnswered=deck.length;updateRaceHud();if(race.finished)showRaceResult()}
+else if(m.t=='progress'){race.oppAnswered=m.answered;race.oppScore=m.score;updateRaceHud();updateWaiting()}
+else if(m.t=='done'){race.oppDone=true;race.oppScore=m.score;race.oppTime=m.time;race.oppAnswered=deck.length;updateRaceHud();if(race.finished)showResult()}
 else if(m.t=='rematch'&&race.host){hostStartRace()}
 }
 function setupConn(conn){
@@ -265,13 +303,41 @@ if(race.host)raceStatus('朋友已連線，等待開始…');
 else{raceStatus('已連線，等待房主開始…');sendRace({t:'hello',name:race.me})}
 });
 conn.on('data',onRaceData);
-conn.on('close',()=>{if(race.on){raceStatus('對手已離線。');$('raceHud').textContent='對手已離線';race.on=false;clearInterval(race.timer)}});
+conn.on('close',()=>{
+if(race.host&&race.peer){
+race.on=false;race.conn=null;clearInterval(race.timer);race.oppLeft=true;
+raceStatus('朋友已離線，房間碼保留 30 分鐘，可用同一連結重新加入。');
+if(race.finished)showResult();else{startExpiry();$('raceHud').textContent='對手已離線，房間碼保留 30 分鐘'}
+return;
+}
+if(race.on){race.oppLeft=true;race.on=false;clearInterval(race.timer);
+if(race.finished)showResult();else $('raceHud').textContent='對手已離線';}
+});
 conn.on('error',e=>raceStatus('連線錯誤：'+e.type));
 }
 function disconnectRace(){
 if(race.conn)race.conn.close();
 if(race.peer)race.peer.destroy();
-race.on=false;race.conn=null;race.peer=null;clearInterval(race.timer);$('raceHud').textContent='';
+race.on=false;race.conn=null;race.peer=null;clearInterval(race.timer);clearInterval(race.expiryTimer);
+$('raceHud').textContent='';$('roomBox').style.display='none';
+}
+function roomLink(){return location.href.split('#')[0]+'#/join/'+race.code}
+function startExpiry(){
+if(!race.host||!race.peer)return;
+race.expiresAt=Date.now()+30*60*1000;
+clearInterval(race.expiryTimer);race.expiryTimer=setInterval(tickExpiry,1000);tickExpiry();
+}
+function tickExpiry(){
+const left=race.expiresAt-Date.now();
+if(left<=0){
+disconnectRace();$('roomCode').value='';
+raceStatus('房間已超過 30 分鐘未使用，已自動消除，請重新建立房間。');$('roomNote').textContent='房間已超過 30 分鐘未使用，已自動消除。';
+return;
+}
+const mm=String(Math.floor(left/60000)).padStart(2,'0'),ss=String(Math.floor(left%60000/1000)).padStart(2,'0');
+const t='房間碼保留剩餘 '+mm+':'+ss+'，沒使用會自動消除；再比一場不用新房間碼。';
+$('roomExpiry').textContent=t;
+if($('result').style.display=='block')$('roomNote').textContent=t;
 }
 function peerReady(){
 if(typeof Peer=='undefined'){raceStatus('連線功能載入失敗，請確認網路後重新整理頁面。');return false}
@@ -285,8 +351,9 @@ race.code=Array.from({length:6},()=>chars[Math.random()*chars.length|0]).join(''
 raceStatus('建立房間中…');
 race.peer=new Peer('kai-vocab-'+race.code);
 race.peer.on('open',()=>{
-$('roomCode').value=race.code;$('copyBtn').style.display='';
-raceStatus('房間碼：'+race.code+'　把房間碼給朋友，等朋友加入後自動開始。');
+$('roomCode').value=race.code;$('roomCodeText').textContent=race.code;$('roomBox').style.display='block';
+raceStatus('把邀請連結或房間碼給朋友，等朋友加入後自動開始。');
+startExpiry();
 });
 race.peer.on('connection',setupConn);
 race.peer.on('error',e=>{
@@ -306,14 +373,22 @@ race.peer.on('error',e=>raceStatus(e.type=='peer-unavailable'?'找不到這個�
 }
 $('hostBtn').onclick=createRoom;
 $('joinBtn').onclick=joinRoom;
-$('copyBtn').onclick=async()=>{
-try{await navigator.clipboard.writeText(race.code);raceStatus('房間碼 '+race.code+' 已複製，傳給朋友吧。')}
-catch(e){$('roomCode').select();raceStatus('房間碼：'+race.code)}
+async function copyText(text,msg){
+try{await navigator.clipboard.writeText(text);raceStatus(msg)}
+catch(e){raceStatus(text)}
+}
+$('copyBtn').onclick=()=>copyText(race.code,'房間碼 '+race.code+' 已複製，傳給朋友吧。');
+$('copyLinkBtn').onclick=()=>copyText(roomLink(),'邀請連結已複製，傳給朋友點開就能加入。');
+$('shareBtn').onclick=async()=>{
+const url=roomLink();
+if(navigator.share){try{await navigator.share({title:'龍騰 B5 單字連線比賽',text:'來跟我比單字速度，房間碼 '+race.code,url})}catch(e){}}
+else copyText(url,'邀請連結已複製，傳給朋友點開就能加入。');
 };
-$('start').onclick=()=>start(set.mode);$('learnStart').onclick=()=>start('learn');
+$('leaveRace').onclick=()=>{disconnectRace();$('waiting').style.display='none';location.hash='#/race';route()};
+$('start').onclick=()=>start(set.mode);
 $('again').onclick=()=>{if(!race.on){start(mode);return}if(race.host)hostStartRace();else{sendRace({t:'rematch'});$('raceResult').textContent='已邀請 '+race.opp+' 再比一場，等待開始…'}};$('skip').onclick=()=>submit(1);$('next').onclick=next;$('speak').onclick=speak;
 $('form').onsubmit=e=>{e.preventDefault();submit()};
-$('back').onclick=()=>{disconnectRace();raceStatus('');$('result').style.display='none';$('home').style.display='block'};
+$('back').onclick=()=>{disconnectRace();raceStatus('');location.hash='#/';route()};
 $('range').innerHTML=[['u3','U3 單字（25 字）'],['u4','U4 單字（27 字）'],['u34','U3 + U4 單字（52 字）'],['all','全部單字（73 字）'],['must','必考單字（14 字）'],['exam','模仿大考單字（8 字）']].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
 apply();
 </script></body></html>
