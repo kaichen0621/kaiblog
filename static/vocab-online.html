@@ -224,8 +224,11 @@ a.onplaying=()=>{if(!d){d=true;clearTimeout(t);res()}};a.onerror=()=>{if(!d){d=t
 a.play().catch(()=>{if(!d){d=true;clearTimeout(t);rej()}})})}
 function deviceSpeak(word){return new Promise((res,rej)=>{
 if(!('speechSynthesis'in window))return rej();
-speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';
-const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=.95;u.pitch=1;
+const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+const pref=['Samantha','Google US English','Microsoft Aria','Microsoft Jenny','Karen','Daniel','Moira','Tessa','Alex'];
+const bad=/Fred|Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Junior|Kathy|Organ|Princess|Ralph|Trinoids|Whisper|Zarvox/i;
+const v=pref.map(n=>vs.find(x=>x.name.includes(n))).find(Boolean)||vs.find(x=>/^en[-_]US/i.test(x.lang)&&!bad.test(x.name))||vs.find(x=>!bad.test(x.name))||vs[0];
 if(v)u.voice=v;u.onstart=res;u.onerror=rej;speechSynthesis.resume();speechSynthesis.speak(u);
 setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)rej()},2500)})}
 async function speak(){
@@ -269,25 +272,7 @@ function onRaceData(m){
 if(!m||!m.t)return;
 if(m.t=='hello'&&race.host){race.opp=m.name||'對手';raceStatus(race.opp+' 已加入，比賽開始！');hostStartRace()}
 else if(m.t=='start'&&!race.host){
-race.opp=m.name||'對手';set.level=m.level;$('range').value=m.range;function route(){
-if(race.on&&($('quiz').style.display=='block'||$('waiting').style.display=='block'))return;
-const hash=location.hash||'#/';
-$('home').style.display=$('settings').style.display=$('racePage').style.display='none';
-$('quiz').style.display=$('result').style.display=$('waiting').style.display='none';
-if(hash=='#/settings')$('settings').style.display='block';
-else if(hash=='#/race')$('racePage').style.display='block';
-else if(hash.startsWith('#/join/')){
-const code=hash.slice(7).toUpperCase();
-$('racePage').style.display='block';$('roomCode').value=code;
-raceStatus('已帶入房間碼 '+code+'，輸入名字後按「加入房間」。');
-setTimeout(()=>$('playerName').focus(),50);
-}
-else $('home').style.display='block';
-scrollTo(0,0);
-}
-addEventListener('hashchange',route);
-$('playerName').value=store.get('vocabName','');
-apply();route();
+race.opp=m.name||'對手';set.level=m.level;$('range').value=m.range;apply();
 const preset=m.deck.map(d=>{const x=W.find(y=>y[0]==d.w);return{x,s:d.s,s2:d.s,opts:d.opts,failed:false}});
 start(m.mode,preset);
 }
@@ -390,5 +375,23 @@ $('again').onclick=()=>{if(!race.on){start(mode);return}if(race.host)hostStartRa
 $('form').onsubmit=e=>{e.preventDefault();submit()};
 $('back').onclick=()=>{disconnectRace();raceStatus('');location.hash='#/';route()};
 $('range').innerHTML=[['u3','U3 單字（25 字）'],['u4','U4 單字（27 字）'],['u34','U3 + U4 單字（52 字）'],['all','全部單字（73 字）'],['must','必考單字（14 字）'],['exam','模仿大考單字（8 字）']].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
-apply();
+function route(){
+if(race.on&&($('quiz').style.display=='block'||$('waiting').style.display=='block'))return;
+const hash=location.hash||'#/';
+$('home').style.display=$('settings').style.display=$('racePage').style.display='none';
+$('quiz').style.display=$('result').style.display=$('waiting').style.display='none';
+if(hash=='#/settings')$('settings').style.display='block';
+else if(hash=='#/race')$('racePage').style.display='block';
+else if(hash.startsWith('#/join/')){
+const code=hash.slice(7).toUpperCase();
+$('racePage').style.display='block';$('roomCode').value=code;
+raceStatus('已帶入房間碼 '+code+'，輸入名字後按「加入房間」。');
+setTimeout(()=>$('playerName').focus(),50);
+}
+else $('home').style.display='block';
+scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+$('playerName').value=store.get('vocabName','');
+apply();route();
 </script></body></html>
