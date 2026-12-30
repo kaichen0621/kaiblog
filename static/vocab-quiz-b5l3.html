@@ -1,145 +1,205 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>龍騰 B5 U3–U4 單字測驗</title><style>
-*{box-sizing:border-box}
-body{--bg:#000;--fg:#fff;--muted:#ddd;--line:#333;--ctl:#080808;--ctl-line:#555;--input:#050505;--primary:#429eee;--on-primary:#000;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}
-body.light{--bg:#f6f7f9;--fg:#111;--muted:#444;--line:#cfd4da;--ctl:#fff;--ctl-line:#9aa3ad;--input:#fff}
-main{max-width:780px;margin:auto;padding:16px}h1{font-size:clamp(25px,6vw,36px);margin:12px 0}h2{font-size:20px;margin:4px 0 8px}p{line-height:1.6;color:var(--muted)}
-.panel{border:1px solid var(--line);border-radius:6px;padding:18px;margin:12px 0}
-button,select,input{font:inherit;border-radius:6px;padding:13px;color:var(--fg);background:var(--ctl);border:1px solid var(--ctl-line)}
-select{width:100%}button{cursor:pointer;font-weight:700}button.primary{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}button:disabled{opacity:.45}
-input[type=text]{width:100%;font-size:20px;background:var(--input);border-color:var(--fg)}
-label{display:block;margin:12px 0 6px}#quiz{display:none}#canvas{display:block;width:100%;height:270px;background:var(--bg)}
-#feedback{display:none;padding:16px;border-radius:10px;border:2px solid var(--fg);margin-top:12px;font-size:19px;line-height:1.6;white-space:pre-line;color:#fff}
-#feedback.good{background:#087c27}#feedback.bad{background:#a80018}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}
-#status{font-weight:700}#result,#after{display:none}#answer:focus{outline:2px solid var(--primary)}
-.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.swatches button{width:42px;height:42px;padding:0;border-radius:50%;border:2px solid var(--ctl-line)}
-input[type=color]{width:100%;height:48px;padding:4px;background:var(--ctl)}
-#speechStatus{min-height:1.4em;margin:8px 0 0}
-@media(max-height:650px){main{padding:8px 14px}#canvas{height:190px}h1{font-size:22px;margin:3px 0}.panel{padding:8px;margin:6px 0}input[type=text],.actions button{padding:8px}}
-@media(max-width:400px){#canvas{height:240px}}
-</style></head><body><main>
-<section id="home"><h1>龍騰英文 B5 U3–U4</h1><p>108 課綱｜73 個單字｜每輪隨機最多 10 題，句子隨機且不重複上一句。根據英文情境填入正確單字。</p>
-<div class="panel"><label for="mode">選擇測驗範圍</label><select id="mode"><option value="u3">U3 單字（25 字）</option><option value="u4">U4 單字（27 字）</option><option value="u34">U3 + U4 單字（52 字）</option><option value="all">全部單字（73 字）</option><option value="must">必考單字（14 字）</option><option value="exam">模仿大考單字（8 字）</option></select><div class="actions"><button class="primary" id="start">開始遊戲 / START</button></div></div>
-<div class="panel"><h2>設定</h2>
-<label for="theme">明暗主題</label><select id="theme"><option value="dark">深色</option><option value="light">淺色</option></select>
-<label for="level">難易度</label><select id="level"><option value="easy">簡單（大考提示＋中文意思）</option><option value="normal" selected>普通（大考提示）</option><option value="hard">困難（只給首字母）</option></select>
-<label for="color">主要顏色</label><input type="color" id="color" value="#429eee">
-<div class="swatches" id="swatches"></div>
-</div></section>
-<section id="quiz"><div id="status"></div><canvas id="canvas" aria-label="英文情境填空題目"></canvas><form id="form" autocomplete="off"><label for="answer">輸入英文單字</label><input id="answer" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><div class="actions" id="answerActions"><button class="primary">送出答案</button><button type="button" id="skip">跳過</button></div></form><div id="feedback" role="status" aria-live="polite"></div><div class="actions" id="after"><button type="button" id="speak">🔊 聽正確單字發音</button><button type="button" id="next" class="primary">下一題 →</button></div><p id="speechStatus"></p></section>
-<section id="result" class="panel"><h1>測驗完成！</h1><p id="score"></p><div id="review"></div><div class="actions"><button id="again" class="primary">再玩一輪</button><button id="back">返回首頁</button></div></section></main>
-<script>
-// 每筆：[單字,中文,[句子1,句子2],Unit,旗標]；旗標 1=主要單字，2=長單字，3=兩者皆是
-const W=[["differ","相異；不同意",["Although the two reports describe the same event, they ____ in several details that could change how readers understand what actually happened.","The twins look almost identical, but their personalities ____ so much that teachers rarely confuse them after spending a little time with both."],3,1],["differentiate","區分；辨別",["When the two species look nearly identical, even experienced researchers may need DNA evidence to ____ between them with confidence.","A good manager should be able to ____ between a temporary drop in performance and a more serious problem that requires immediate action."],3,2],["crew","全體工作人員",["After the storm damaged part of the ship, the ____ worked through the night to repair the equipment and keep everyone on board safe.","The film ____ arrived before sunrise so that every camera, light, and microphone would be ready when the actors reached the set."],3,1],["sailor","水手；海員",["Having spent most of his life at sea, the old ____ could read changes in the wind and clouds that younger men completely failed to notice.","During the long voyage, each ____ was given a specific duty, from checking the ropes to recording the ship's position every few hours."],3,1],["sail","航行；帆",["If the weather remains calm tomorrow morning, they plan to ____ along the coast and reach the small harbor before sunset.","Centuries ago, merchants would ____ for months across dangerous waters in search of spices that were worth more than gold at home."],3,0],["settle","定居；解決",["After moving from city to city for several years, the family finally decided to ____ in a quiet town where their children could attend the same school.","The two companies spent months in court before they agreed to ____ the dispute privately rather than continue fighting in public."],3,1],["settlement","協議",["After weeks of difficult negotiations, both sides accepted a ____ that allowed the factory to reopen while protecting the workers' basic rights.","The lawyer warned that rejecting the proposed ____ might lead to a longer trial with a far less predictable result."],3,2],["settler","移民；殖民者",["The first ____ who arrived in the valley built a small wooden house near the river and cleared enough land to grow food for the winter.","Life was extremely hard for an early ____, who had to depend on stored supplies until the first successful harvest could be collected."],3,0],["possess","具有；擁有",["Although the machine looks simple, it may ____ abilities that are not obvious until it is tested under difficult conditions.","People who ____ both patience and technical skill are especially valuable when a complicated project begins to fall behind schedule."],3,1],["possession","擁有；個人財產",["After the owner died, the valuable documents passed into the ____ of a museum that promised to preserve them for future researchers.","She packed only a few personal items, leaving almost every ____ behind when she hurriedly left the country during the crisis."],3,2],["exceptional","傑出的；罕見的",["Her performance was so ____ that even judges who had watched thousands of musicians over the years were visibly moved by the final piece.","The school provides special support for students with ____ talent, allowing them to study advanced material without leaving their regular classes."],3,3],["exception","例外",["The museum is open every day of the year, with the ____ of a few public holidays when all of its galleries remain closed.","Most employees are required to attend the meeting in person, but an ____ may be made for those who are traveling overseas on business."],3,0],["strategic","戰略的",["Because the island lies near several major shipping routes, it occupies a ____ position that has attracted the attention of powerful nations for centuries.","Before announcing the new product, the company made a ____ decision to wait until its main competitor had revealed its own plans."],3,1],["strategy","策略",["Instead of trying to solve every problem at once, the team adopted a ____ that focused first on the issues most likely to affect customers.","Her study ____ changed after the first exam, when she realized that memorizing definitions alone was not enough to answer questions about real situations."],3,0],["opposite","對面的；相反的；在……對面",["The two friends chose seats on ____ sides of the long table so that they could see each other clearly during the discussion.","Although they grew up in the same family, the brothers developed almost ____ views on how money should be saved and spent."],3,1],["core","核心；中心部分",["At the ____ of the disagreement was not money, as many people assumed, but a deeper question about who should make the final decision.","The training program focuses on a small set of ____ skills that every new employee must master before taking on more specialized work."],3,1],["considerably","相當大地；非常",["Since the new railway opened last year, travel time between the two cities has fallen ____, making daily commuting possible for many more people.","The second version of the software runs ____ faster than the first, even when it is processing several large files at the same time."],3,3],["considerable","相當大的；重要的",["Repairing the old bridge will require a ____ amount of money, so the city council is still debating whether the project is worth the cost.","She gained ____ experience during her years abroad, where she managed teams from several different countries and cultural backgrounds."],3,2],["densely","密集地",["The coastal plain is ____ populated because its fertile soil and mild climate have attracted farmers and traders for generations.","In the most ____ built parts of the city, apartment buildings stand so close together that little sunlight reaches the streets below."],3,1],["dense","密集的；濃的",["A ____ fog covered the mountain road early in the morning, forcing drivers to slow down and turn on their lights even after sunrise.","The forest became so ____ that the hikers could no longer see the path and had to rely on their compass to find the way back."],3,0],["density","密度；濃度",["Because of its high population ____, the district needs more public transportation, schools, and green spaces than less crowded areas do.","Scientists measured the ____ of the liquid by comparing its mass with the volume it occupied inside a carefully marked container."],3,0],["majestic","雄偉的；壯觀的",["From the train window, passengers could see ____ mountains rising above the clouds, their peaks still covered with snow in early summer.","The ____ palace, with its wide staircases and tall stone columns, was designed to remind visitors of the king's power and wealth."],3,1],["majesty","雄偉壯觀；莊嚴",["Visitors stood in silence before the ancient temple, impressed by the quiet ____ of a building that had survived wars, fires, and earthquakes.","The film captures the ____ of the waterfall by showing it from a distance before moving closer to the thundering water below."],3,0],["soar","高聳；猛增",["If demand continues to grow while supply remains limited, housing prices in the city may ____ far beyond what ordinary families can afford.","Watching the eagle ____ high above the valley, the children wondered how it could stay in the air without moving its wings."],3,1],["valley","山谷；溪谷",["A narrow river winds through the ____, providing water for the farms and small villages scattered along its green banks.","After crossing the mountain pass, the travelers descended into a wide ____ where the air was warmer and the road finally became easier."],3,1],["stream","溪流；流動",["A clear ____ runs through the forest behind the school, and students often collect water samples there for their science projects.","The ____ of visitors entering the exhibition grew so large that the museum had to limit the number of people allowed inside at one time."],3,1],["stark","鮮明的；簡陋的",["There is a ____ contrast between the wealthy neighborhoods near the coast and the poor villages only a few kilometers inland.","The report presented the facts in ____ terms, warning that the region would run out of water within a decade if nothing changed."],3,1],["lively","活躍的；熱烈的",["The night market created a ____ atmosphere, with music, bright lights, and the smell of food filling every narrow street.","Despite being nearly eighty years old, she remains ____ and curious, joining community activities and learning new skills every year."],3,1],["cattle","牛",["On the wide grassland, the farmer raises ____ that graze freely during the day and return to the barn before dark.","During the drought, many families had to sell their ____ because there was not enough water or grass to keep the animals alive."],3,1],["agricultural","農業的",["The region depends heavily on ____ production, so changes in rainfall can affect not only farmers but also the entire local economy.","New technology has changed ____ work by allowing farmers to monitor soil, water, and crops more accurately than ever before."],3,3],["exceed","超過",["Drivers must not ____ the speed limit on this road, especially when children are walking to school in the morning and afternoon.","The cost of repairing the building may ____ the original budget if workers discover further damage hidden behind the walls."],3,1],["gorgeous","美麗的；極好的",["In spring, the garden looks absolutely ____, with flowers of every color opening under the warm afternoon sunlight.","She wore a ____ dress to the ceremony, and its deep blue fabric seemed to change color whenever she moved through the light."],3,1],["lush","茂盛的；華麗的",["After several weeks of rain, the hills were covered with ____ green plants that made the whole landscape look fresh and alive.","The hotel is surrounded by a ____ garden where tall trees provide shade and colorful flowers line every path."],3,1],["bustling","繁忙的；熙熙攘攘的",["The ____ market was crowded with shoppers, sellers calling out prices, and motorcycles squeezing slowly through the narrow lanes.","In the ____ port city, ships arrived and departed at all hours, bringing goods and travelers from across the ocean."],3,1],["bustle","忙碌",["Every morning, workers ____ around the station, buying breakfast, checking train times, and hurrying toward their offices.","During the festival, volunteers ____ through the streets to prepare food, arrange chairs, and guide visitors to the main stage."],3,0],["mighty","巨大的；強而有力的",["The ____ river flows across the plain for hundreds of kilometers before finally reaching the sea near a busy port.","In the old story, a ____ king built a castle on the hill and ruled the surrounding lands for more than forty years."],3,1],["mountainous","多山的",["Traveling across the ____ region takes hours because the roads wind sharply around steep slopes and deep valleys.","The ____ island has very little flat land, so most of its villages were built along the narrow strip of coast."],3,3],["primitive","原始的；早期的",["Early humans used ____ tools made of stone, wood, and bone long before metal became available for making stronger equipment.","The first version of the computer was extremely ____ by modern standards, yet it amazed people who had never seen a machine perform calculations."],4,1],["fiber","纖維",["Whole grains, vegetables, and beans contain dietary ____, which helps the digestive system work properly and keeps people feeling full longer.","The cloth is made from a natural ____ that is light, strong, and comfortable to wear even in hot and humid weather."],4,1],["tissue","組織；紙巾",["Scientists examined a small sample of plant ____ under a microscope to understand how water moves from the roots to the leaves.","After sneezing several times, he reached for a ____ and apologized to the people sitting beside him on the crowded train."],4,1],["provoke","激起；引起",["His careless remarks could ____ an angry response from people who had already waited months for an official explanation.","The new policy is likely to ____ debate, especially among parents who worry about how it will affect their children's education."],4,1],["recent","最近的",["A ____ study raised new questions about whether students learn better when they review material in short sessions over several days.","In ____ years, the small town has attracted many young families who want lower housing costs without moving too far from the city."],4,1],["substantial","大量的；重大的",["The project received a ____ amount of funding, allowing researchers to hire more staff and buy equipment they had needed for years.","There is a ____ difference between memorizing a list of words and being able to use those words naturally in conversation."],4,3],["unethical","不道德的",["It is ____ for a company to hide important safety information from customers simply because revealing it might reduce profits.","The journalist refused to publish the private recording, believing that using it without permission would be both illegal and ____."],4,1],["ethical","道德的",["Researchers who work with human subjects must follow strict ____ guidelines to protect the privacy and safety of everyone involved.","Consumers are increasingly asking whether the products they buy were made under fair and ____ conditions in factories overseas."],4,0],["ethics","道德準則；倫理標準",["Medical ____ require doctors to respect a patient's privacy, even when family members are eager to know every detail of the treatment.","The course examines the ____ of artificial intelligence, including questions about responsibility when a machine makes a harmful decision."],4,0],["torment","折磨；痛苦",["The constant uncertainty caused her great ____, as she waited for news without knowing whether her family had survived the earthquake.","For the prisoner, the worst ____ was not physical pain but the complete isolation from other people for months at a time."],4,1],["livestock","牲畜；家畜",["Farmers in the region raise ____ such as sheep, goats, and cattle on land that is too dry for growing most crops.","During the flood, rescue teams worked through the night to move ____ from low-lying farms to higher ground before the water rose further."],4,1],["toll","災難造成的損失；傷亡人數",["The earthquake took a heavy ____ on the region, destroying homes, damaging roads, and leaving thousands of people without clean water.","Years of working long hours without enough rest eventually took a ____ on his health, forcing him to reduce his schedule."],4,1],["estimate","估計；估價",["Experts ____ that repairs to the damaged bridge will take at least two weeks, although bad weather could delay the work even longer.","Before starting the project, the team tried to ____ how much time and money would be needed to complete every stage successfully."],4,1],["underestimate","低估",["Do not ____ the amount of time this task requires, because even a small mistake near the end could force you to start again.","Opponents who ____ her ability often discover too late that she has prepared far more carefully than they expected."],4,2],["switch","改變；開關",["Many consumers want to ____ to alternative products that are cheaper, healthier, or less harmful to the environment than the ones they currently use.","When the first plan failed, the manager decided to ____ strategies and focus on a smaller group of customers instead."],4,1],["vitamin","維他命",["Oranges and other citrus fruits are a good source of ____ C, which helps the body fight illness and heal wounds.","The doctor explained that a lack of ____ D can affect bones, especially for people who rarely spend time outdoors in sunlight."],4,1],["mineral","礦物質",["Calcium is an important ____ for the human body because it helps build strong bones and teeth throughout a person's life.","The spring water contains a natural ____ that gives it a slightly different taste from ordinary drinking water in the city."],4,1],["concern","擔憂；使擔憂",["Food safety remains a major ____ for consumers, particularly after several companies were found to have sold products with misleading labels.","Her main ____ was not the cost of the trip but whether her elderly parents would be able to travel comfortably for such a long time."],4,1],["concerning","關於；涉及",["The committee discussed several questions ____ food safety, including how often factories should be inspected by government officials.","He received an email ____ his application and was asked to provide additional documents before the end of the week."],4,2],["infrastructure","基礎建設",["Roads, bridges, power lines, and water systems form the basic ____ that allows a modern city to function every day.","Without reliable ____, even a region rich in natural resources may struggle to attract businesses or provide basic services to its people."],4,3],["quantity","數量",["A large ____ of water is needed for farming in this dry region, where rain falls only during a few months of the year.","The quality of the work matters far more than the ____, so the teacher asked students to submit one carefully written essay instead of three rushed ones."],4,1],["genetically","由基因決定地",["Although the two varieties of rice look almost the same, they are ____ different in ways that affect how they respond to drought.","Some diseases are ____ determined, which means that a person's risk may be influenced by traits inherited from their parents."],4,3],["genetic","基因的",["Some illnesses have a ____ cause, so doctors may ask patients about diseases that have appeared in earlier generations of their family.","Advances in ____ research have made it possible to identify certain risks long before any symptoms begin to appear."],4,0],["gene","基因",["Scientists identified a ____ linked to the trait and are now studying how it interacts with other factors inside the body.","A single changed ____ can sometimes have a powerful effect on a person's health, even when every other part of the body appears normal."],4,0],["latter","後者；後者的",["Of the two options presented by the committee, I prefer the ____ because it costs less and can be completed much more quickly.","The book discusses both ancient trade routes and modern transportation, with the ____ receiving far more attention in the final chapters."],4,1],["induce","引起；導致",["Certain foods may ____ an allergic reaction in some people, causing symptoms that range from mild discomfort to serious breathing problems.","The company offered discounts in order to ____ customers to try a product they might otherwise have ignored completely."],4,1],["allergic","過敏的",["She is ____ to peanuts, so restaurants must be informed in advance to avoid accidentally including them in her meal.","After moving into the old house, he discovered that he was ____ to dust and began sneezing whenever he cleaned a room."],4,1],["allergy","過敏反應",["He developed an ____ to a certain food as an adult, even though he had eaten it without any problems throughout his childhood.","Her seasonal ____ becomes especially troublesome in spring, when pollen from trees and flowers fills the air for several weeks."],4,0],["reaction","生理反應；回應",["Her ____ to the surprising news was remarkably calm, and she immediately began asking practical questions about what would happen next.","The new medicine caused an unexpected ____ in a small number of patients, so doctors decided to monitor its use more carefully."],4,1],["react","起反應；回應",["How did the public ____ to the announcement that the popular program would be canceled after more than twenty years on television?","When the alarm suddenly sounded, the staff had only a few seconds to ____ before smoke began filling the corridor outside their office."],4,0],["somewhat","有點；有幾分",["The second experiment was ____ more successful than the first, although the results were still not strong enough to support a firm conclusion.","He felt ____ nervous before the interview, but his anxiety disappeared once the conversation began and he realized the questions were fair."],4,1],["alter","改變；更動",["Scientists may ____ the process in small ways to improve efficiency without changing the basic purpose of the experiment.","A single decision made early in life can ____ the direction of a person's career in ways that are impossible to predict at the time."],4,1],["suit","滿足需要；合心意",["The new schedule may not ____ everyone, especially parents who need to leave work early to pick up their children from school.","This quiet hotel would ____ travelers who prefer a peaceful place to rest rather than a busy nightlife district."],4,1],["suitable","合適的；適宜的",["This method is ____ for small-scale production, but it would become too expensive if the company tried to manufacture millions of units.","The teacher searched for a story ____ for younger students, one with simple language but enough adventure to hold their attention."],4,0],["scale","規模",["The company hopes to produce the product on a much larger ____ once it has confirmed that customers are willing to buy it.","The disaster was enormous in ____, affecting not only the capital but also hundreds of smaller communities across the country."],4,1],["comprehensive","詳盡的；全面的",["The report provides a ____ analysis of the issue, examining its history, present effects, and possible consequences for future generations.","Before making a final decision, the committee requested a ____ review that would consider costs, risks, benefits, and public opinion."],4,3]];
-const F={u3:x=>x[3]==3&&x[4]&1,u4:x=>x[3]==4&&x[4]&1,u34:x=>x[4]&1,all:()=>1,must:x=>x[4]&2,exam:x=>x[4]==3};
-let deck=[],idx=0,correct=0,history=[],locked=false;const $=id=>document.getElementById(id);
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>龍騰 B5 U3–U4 單字測驗</title><style>*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{--bg:#000;--fg:#fff;--muted:#ddd;--line:#333;--ctl:#080808;--cl:#555;--primary:#429eee;--on:#000;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,sans-serif;min-height:100dvh}body.light{--bg:#f6f7f9;--fg:#111;--muted:#444;--line:#cfd4da;--ctl:#fff;--cl:#9aa3ad}main{max-width:780px;margin:auto;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}h1{font-size:clamp(25px,6vw,36px);margin:12px 0}h2{font-size:20px;margin:4px 0 8px}p{line-height:1.6;color:var(--muted)}.panel{border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}button,select,input{font:inherit;border-radius:10px;padding:13px;color:var(--fg);background:var(--ctl);border:1px solid var(--cl);touch-action:manipulation}button{cursor:pointer;font-weight:700;min-height:52px}button:active{transform:scale(.98)}button.primary{background:var(--primary);border-color:var(--primary);color:var(--on)}button:disabled{opacity:.45;transform:none}select{width:100%;min-height:52px}label{display:block;margin:12px 0 6px}.seg{display:flex;gap:8px}.seg button{flex:1}.seg button.on{background:var(--primary);border-color:var(--primary);color:var(--on)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}#quiz,#result,#settings,#after{display:none}#bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}#bar i{display:block;height:100%;width:0;background:var(--primary);transition:width .3s}#status{font-weight:700}#unit{color:var(--primary);font-weight:700;margin-top:14px}#question{font-size:clamp(20px,5.4vw,26px);font-weight:600;line-height:1.55;margin:10px 0;overflow-wrap:break-word}.blank{color:var(--primary);letter-spacing:2px;white-space:nowrap}#hint{color:var(--muted);font-size:17px;letter-spacing:1px;min-height:1.5em}input[type=text]{width:100%;font-size:20px;background:var(--ctl);border-color:var(--fg)}#answer:focus{outline:2px solid var(--primary)}#options{display:grid;gap:10px;margin-top:12px}#options button{text-align:left;font-size:19px;min-height:58px;padding:14px}#options button small{display:block;color:var(--muted);font-size:15px;margin-top:3px}#options button.right{background:#087c27;border-color:#087c27;color:#fff}#options button.wrong{background:#a80018;border-color:#a80018;color:#fff}#options button.right small,#options button.wrong small{color:#eee}#skip{width:100%;margin-top:10px}#feedback{display:none;padding:16px;border-radius:10px;border:2px solid var(--fg);margin-top:12px;font-size:18px;line-height:1.6;white-space:pre-line;color:#fff}#feedback.good{background:#087c27}#feedback.bad{background:#a80018}#feedback.info{background:#155e86}#after{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));background:var(--bg);padding:8px 0}.swatches{display:flex;gap:10px;margin-top:10px}.swatches button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%}input[type=color]{width:100%;height:48px;padding:4px}.small{font-size:14px}</style></head><body><main><section id="home"><h1>龍騰英文 B5 U3–U4</h1><p>108 課綱｜73 字｜每輪最多 10 題，句子隨機不重複。可離線使用。</p><div class="panel"><label>測驗模式</label><div class="seg" id="modeSeg"><button data-mode="spell">拼字模式</button><button data-mode="choice">選擇題模式</button></div><label for="range">選擇測驗範圍</label><select id="range"></select><div class="actions"><button class="primary" id="start">開始 / START</button></div></div><div class="actions"><button id="settingsBtn">⚙ 設定</button></div><div class="panel" id="settings"><label for="theme">主題</label><select id="theme"><option value="dark">深色</option><option value="light">淺色</option></select><label for="level">難易度</label><select id="level"><option value="easy">簡單（中文提示）</option><option value="normal">普通（大考提示）</option><option value="hard">困難（少提示）</option></select><label for="color">主色</label><input type="color" id="color" value="#429eee"><div class="swatches" id="swatches"></div><h2 style="margin-top:20px">學習模式</h2><p class="small">先依情境推測意思，再換一句確認用法；不用拼字，答錯可再試一次。</p><div class="actions"><button class="primary" id="learnStart">開始學習</button></div></div></section><section id="quiz"><div id="status"></div><div id="bar"><i></i></div><div id="unit"></div><div id="question"></div><div id="hint"></div><form id="form" autocomplete="off"><input id="answer" type="text" placeholder="輸入英文單字" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done"><div class="actions"><button class="primary">送出答案</button></div></form><div id="options"></div><button id="skip">跳過</button><div id="feedback" role="status" aria-live="polite"></div><div class="actions" id="after"><button id="speak">🔊 聽正確單字發音</button><button id="next" class="primary">下一題 →</button></div><p id="speechStatus" class="small"></p></section><section id="result" class="panel"><h1 id="resultTitle">測驗完成！</h1><p id="score"></p><div id="review"></div><div class="actions"><button id="again" class="primary">再來一輪</button><button id="back">返回首頁</button></div></section></main><script>
+const W=`differ|相異；不同意|31|Although ~two reports describe ~same event, they ____ &details #could change how readers understand what happened.|The twins look almost identical, but their personalities ____ so much #teachers rarely confuse them after spending +little time with both.
+differentiate|區分；辨別|32|When ~two species look nearly identical, even experienced researchers may need DNA evidence %____ between them with confidence.|A good manager should be able %____ between +temporary drop &performance @a more problem #requires immediate action.
+crew|全體工作人員|31|After ~storm damaged part $~ship, ~____ worked through ~night %repair ~equipment @keep everyone on board safe.|The film ____ arrived before sunrise so #ecamera, light, @microphone would be ready when ~actors reached ~set.
+sailor|水手；海員|31|Having spent most $his life at sea, ~____ could read changes &~wind @clouds #younger men failed %notice.|During ~voyage, each ____ was given +duty, from checking ~ropes %recording ~ship's position efew hours.
+sail|航行；帆|30|If ~weather remains calm tomorrow morning, they plan %____ athe coast @reach ~harbor before sunset.|Centuries ago, merchants would ____ *months across dangerous waters &search $spices #were worth more than gat home.
+settle|定居；解決|31|After moving from city %city *years, ~family decided %____ &a town where their children could attend ~same school.|The two companies spent months &court before they agreed %____ ~dispute privately rather than continue fighting &public.
+settlement|協議|32|After weeks $negotiations, both sides accepted +____ #allowed ~factory %reopen while protecting ~workers' rights.|The lawyer warned #rejecting ~proposed ____ might lead %a longer trial with +far less predictable result.
+settler|移民；殖民者|30|The first ____ who arrived &~valley built +wooden house near ~river @cleared enough land %grow food *~winter.|Life was hard *an early ____, who had %depend on stored supplies until ~first successful harvest could be collected.
+possess|具有；擁有|31|Although ~machine looks simple, it may ____ abilities #are not obvious until it is tested under conditions.|People who ____ both patience @technical skill are when +complicated project begins %fall behind schedule.
+possession|擁有；個人財產|32|After ~owner died, ~documents passed into ~____ $a museum #promised %preserve them *future researchers.|She packed only +few personal items, leaving almost e____ behind when she left ~country during ~crisis.
+exceptional|傑出的；罕見的|33|Her performance was so ____ #even judges who had watched thousands $musicians over ~years were moved by ~final piece.|The school provides support *students with ____ talent, allowing them %study material without leaving their classes.
+exception|例外|30|The museum is open eday $~year, with ~____ $a few holidays when all $its galleries remain closed.|Most employees are required %attend ~meeting &person, but an ____ may be made *those who are traveling overseas on business.
+strategic|戰略的|31|Because ~island lies near major shipping routes, it occupies +____ position #has attracted ~attention $nations *centuries.|Before announcing ~product, ~company made +____ decision %wait until its main competitor had revealed its own plans.
+strategy|策略|30|Instead $trying %solve eproblem at once, ~team adopted +____ #focused first on ~issues most likely %affect customers.|Her study ____ changed after ~first exam, when she realized #memorizing definitions alone was not enough %answer questions about real situations.
+opposite|對面的；相反的；在……對面|31|The two friends chose seats on ____ sides $~table so #they could see each other during ~discussion.|Although they grew up &~same family, ~brothers developed almost ____ views on how money should be saved @spent.
+core|核心；中心部分|31|At ~____ $~disagreement was not money, as people assumed, but +deeper question about who should make ~final decision.|The training program focuses on +set $____ skills #eemployee must master before taking on more specialized work.
+considerably|相當大地；非常|33|Since ~railway opened last year, travel time between ~two cities has fallen ____, making daily commuting possible *more people.|The second version $~software runs ____ faster than ~first, even when it is processing files at ~same time.
+considerable|相當大的；重要的|32|Repairing ~bridge will require +____ amount $money, so ~city council is still debating whether ~project is worth ~cost.|She gained ____ experience during her years abroad, where she managed teams from different countries @cultural backgrounds.
+densely|密集地|31|The coastal plain is ____ populated because its fertile soil @mild climate have attracted farmers @traders *generations.|In ~most ____ built parts $~city, apartment buildings stand so close together #little sunlight reaches ~streets below.
+dense|密集的；濃的|30|A ____ fog covered ~mountain road early &~morning, forcing drivers %slow down @turn on their lights even after sunrise.|The forest became so ____ #~hikers could no longer see ~path @had %rely on their compass %find ~way back.
+density|密度；濃度|30|Because $its high population ____, ~district needs more transportation, schools, @green spaces than less crowded areas do.|Scientists measured ~____ $~liquid by comparing its mass with ~volume it occupied inside +carefully marked container.
+majestic|雄偉的；壯觀的|31|From ~train window, passengers could see ____ mountains rising above ~clouds, their peaks still covered with snow &early summer.|The ____ palace, with its staircases @tall stone columns, was designed %remind visitors $~king's power @wealth.
+majesty|雄偉壯觀；莊嚴|30|Visitors stood &silence before ~ancient temple, impressed by ~____ $a building #had survived wars, fires, @earthquakes.|The film captures ~____ $~waterfall by showing it from +distance before moving closer %~thundering water below.
+soar|高聳；猛增|31|If demand continues %grow while supply remains limited, housing prices &~city may ____ far beyond what ordinary families can afford.|Watching ~eagle ____ high above ~valley, ~children wondered how it could stay &~air without moving its wings.
+valley|山谷；溪谷|31|A river winds through ~____, providing water *~farms @villages scattered aits green banks.|After crossing ~mountain pass, ~travelers descended into +____ where ~air was warmer @~road became easier.
+stream|溪流；流動|31|A clear ____ runs through ~forest behind ~school, @students often collect water samples there *their science projects.|The ____ $visitors entering ~exhibition grew so #~museum had %limit ~number $people allowed inside at one time.
+stark|鮮明的；簡陋的|31|There is +____ contrast between ~wealthy neighborhoods near ~coast @~poor villages only +few kilometers inland.|The report presented ~facts &____ terms, warning #~region would run out $water within +decade if nothing changed.
+lively|活躍的；熱烈的|31|The night market created +____ atmosphere, with music, bright lights, @~smell $food filling estreet.|Despite being nearly eighty years old, she remains ____ @curious, joining community activities @learning skills eyear.
+cattle|牛|31|On ~grassland, ~farmer raises ____ #graze freely during ~day @return %~barn before dark.|During ~drought, families had %sell their ____ because there was not enough water or grass %keep ~animals alive.
+agricultural|農業的|33|The region depends heavily on ____ production, so changes &rainfall can affect not only farmers but also ~entire local economy.|New technology has changed ____ work by allowing farmers %monitor soil, water, @crops more accurately than ever before.
+exceed|超過|31|Drivers must not ____ ~speed limit on this road, when children are walking %school &~morning @afternoon.|The cost $repairing ~building may ____ ~original budget if workers discover further damage hidden behind ~walls.
+gorgeous|美麗的；極好的|31|In spring, ~garden looks absolutely ____, with flowers $ecolor opening under ~warm afternoon sunlight.|She wore +____ dress %~ceremony, @its deep blue fabric seemed %change color whenever she moved through ~light.
+lush|茂盛的；華麗的|31|After weeks $rain, ~hills were covered with ____ green plants #made ~whole landscape look fresh @alive.|The hotel is surrounded by +____ garden where tall trees provide shade @colorful flowers line epath.
+bustling|繁忙的；熙熙攘攘的|31|The ____ market was crowded with shoppers, sellers calling out prices, @motorcycles squeezing slowly through ~lanes.|In ~____ port city, ships arrived @departed at all hours, bringing goods @travelers from across ~ocean.
+bustle|忙碌|30|Emorning, workers ____ around ~station, buying breakfast, checking train times, @hurrying toward their offices.|During ~festival, volunteers ____ through ~streets %prepare food, arrange chairs, @guide visitors %~main stage.
+mighty|巨大的；強而有力的|31|The ____ river flows across ~plain *hundreds $kilometers before reaching ~sea near +port.|In ~story, +____ king built +castle on ~hill @ruled ~surrounding lands *more than forty years.
+mountainous|多山的|33|Traveling across ~____ region takes hours because ~roads wind sharply around steep slopes @deep valleys.|The ____ island has little flat land, so most $its villages were built athe strip $coast.
+primitive|原始的；早期的|41|Early humans used ____ tools made $stone, wood, @bone before metal became available *making stronger equipment.|The first version $~computer was ____ by standards, yet it amazed people who had never seen +machine perform calculations.
+fiber|纖維|41|Whole grains, vegetables, @beans contain dietary ____, which helps ~digestive system work properly @keeps people feeling full longer.|The cloth is made from +____ #is light, strong, @comfortable %wear even &hot @humid weather.
+tissue|組織；紙巾|41|Scientists examined +sample $plant ____ under +microscope %understand how water moves from ~roots %~leaves.|After sneezing times, he reached *a ____ @apologized %~people sitting beside him on ~crowded train.
+provoke|激起；引起|41|His careless remarks could ____ an angry response from people who had waited months *an official explanation.|The policy is likely %____ debate, among parents who worry about how it will affect their children's education.
+recent|最近的|41|A ____ study raised questions about whether students learn better when they review material &short sessions over days.|In ____ years, ~town has attracted families who want lower housing costs without moving too far from ~city.
+substantial|大量的；重大的|43|The project received +____ amount $funding, allowing researchers %hire more staff @buy equipment they had needed *years.|There is +____ difference between memorizing +list $words @being able %use those words naturally &conversation.
+unethical|不道德的|41|It is ____ *a company %hide safety information from customers because revealing it might reduce profits.|The journalist refused %publish ~recording, believing #using it without permission would be both illegal @____.
+ethical|道德的|40|Researchers who work with human subjects must follow strict ____ guidelines %protect ~privacy @safety $everyone involved.|Consumers are increasingly asking whether ~products they buy were made under fair @____ conditions &factories overseas.
+ethics|道德準則；倫理標準|40|Medical ____ require doctors %respect +patient's privacy, even when family members are eager %know edetail $~treatment.|The course examines ~____ $artificial intelligence, including questions about responsibility when +machine makes +harmful decision.
+torment|折磨；痛苦|41|The constant uncertainty caused her great ____, as she waited *news without knowing whether her family had survived ~earthquake.|For ~prisoner, ~worst ____ was not physical pain but ~complete isolation from other people *months at +time.
+livestock|牲畜；家畜|41|Farmers &~region raise ____ such as sheep, goats, @cattle on land #is too dry *growing most crops.|During ~flood, rescue teams worked through ~night %move ____ from low-lying farms %higher ground before ~water rose further.
+toll|災難造成的損失；傷亡人數|41|The earthquake took +heavy ____ on ~region, destroying homes, damaging roads, @leaving thousands $people without clean water.|Years $working hours without enough rest took +____ on his health, forcing him %reduce his schedule.
+estimate|估計；估價|41|Experts ____ #repairs %~damaged bridge will take at least two weeks, although bad weather could delay ~work even longer.|Before starting ~project, ~team tried %____ how much time @money would be needed %complete estage successfully.
+underestimate|低估|42|Do not ____ ~amount $time this task requires, because even +mistake near ~end could force you %start again.|Opponents who ____ her ability often discover too late #she has prepared far more carefully than they expected.
+switch|改變；開關|41|Many consumers want %____ %alternative products #are cheaper, healthier, or less harmful %~environment than ~ones they currently use.|When ~first plan failed, ~manager decided %____ strategies @focus on +smaller group $customers instead.
+vitamin|維他命|41|Oranges @other citrus fruits are +good source $____ C, which helps ~body fight illness @heal wounds.|The doctor explained #a lack $____ D can affect bones, *people who rarely spend time outdoors &sunlight.
+mineral|礦物質|41|Calcium is an ____ *~human body because it helps build strong bones @teeth throughout +person's life.|The spring water contains +____ #gives it +slightly different taste from ordinary drinking water &~city.
+concern|擔憂；使擔憂|41|Food safety remains +major ____ *consumers, after companies were found %have sproducts with misleading labels.|Her main ____ was not ~cost $~trip but whether her elderly parents would be able %travel comfortably *such +time.
+concerning|關於；涉及|42|The committee discussed questions ____ food safety, including how often factories should be inspected by government officials.|He received an email ____ his application @was asked %provide additional documents before ~end $~week.
+infrastructure|基礎建設|43|Roads, bridges, power lines, @water systems form ~____ #allows +city %function eday.|Without reliable ____, even +region rich &resources may struggle %attract businesses or provide services %its people.
+quantity|數量|41|A ____ $water is needed *farming &this dry region, where rain falls only during +few months $~year.|The quality $~work matters far more than ~____, so ~teacher asked students %submit one carefully written essay instead $three rushed ones.
+genetically|由基因決定地|43|Although ~two varieties $rice look almost ~same, they are ____ different &ways #affect how they respond %drought.|Some diseases are ____ determined, which means #a person's risk may be influenced by traits inherited from their parents.
+genetic|基因的|40|Some illnesses have +____ cause, so doctors may ask patients about diseases #have appeared &earlier generations $their family.|Advances &____ research have made it possible %identify risks before any symptoms begin %appear.
+gene|基因|40|Scientists identified +____ linked %~trait @are now studying how it interacts with other factors inside ~body.|A single changed ____ can sometimes have +effect on +person's health, even when eother part $~body appears normal.
+latter|後者；後者的|41|Of ~two options presented by ~committee, I prefer ~____ because it costs less @can be completed much more quickly.|The book discusses both ancient trade routes @transportation, with ~____ receiving far more attention &~final chapters.
+induce|引起；導致|41|Certain foods may ____ an allergic reaction &some people, causing symptoms #range from mild discomfort %breathing problems.|The company offered discounts %____ customers %try +product they might otherwise have ignored completely.
+allergic|過敏的|41|She is ____ %peanuts, so restaurants must be informed &advance %avoid including them &her meal.|After moving into ~house, he discovered #he was ____ %dust @began sneezing whenever he cleaned +room.
+allergy|過敏反應|40|He developed an ____ %a food as an adult, even though he had eaten it without any problems throughout his childhood.|Her seasonal ____ becomes troublesome &spring, when pollen from trees @flowers fills ~air *weeks.
+reaction|生理反應；回應|41|Her ____ %~surprising news was calm, @she began asking practical questions about what would happen next.|The medicine caused an unexpected ____ &a number $patients, so doctors decided %monitor its use more carefully.
+react|起反應；回應|40|How did ~____ %~announcement #~popular program would be canceled after more than twenty years on television?|When ~alarm suddenly sounded, ~staff had only +few seconds %____ before smoke began filling ~corridor outside their office.
+somewhat|有點；有幾分|41|The second experiment was ____ more successful than ~first, although ~results were still not strong enough %support +firm conclusion.|He felt ____ nervous before ~interview, but his anxiety disappeared once ~conversation began @he realized ~questions were fair.
+alter|改變；更動|41|Scientists may ____ ~process &ways %improve efficiency without changing ~purpose $~experiment.|A single decision made early &life can ____ ~direction $a person's career &ways #are impossible %predict at ~time.
+suit|滿足需要；合心意|41|The schedule may not ____ everyone, parents who need %leave work early %pick up their children from school.|This hotel would ____ travelers who prefer +peaceful place %rest rather than +nightlife district.
+suitable|合適的；適宜的|40|This method is ____ *small-scale production, but it would become too expensive if ~company tried %manufacture millions $units.|The teacher searched *a story ____ *younger students, one with simple language but enough adventure %htheir attention.
+scale|規模|41|The company hopes %produce ~product on +much larger ____ once it has confirmed #customers are willing %buy it.|The disaster was enormous &____, affecting not only ~capital but also hundreds $smaller communities across ~country.
+comprehensive|詳盡的；全面的|43|The report provides +____ analysis $~issue, examining its history, present effects, @possible consequences *future generations.|Before making +final decision, ~committee requested +____ review #would consider costs, risks, benefits, @opinion.`.trim().split('\n').map(l=>{const a=l.split('|');return[a[0],a[1],+a[2][0],+a[2][1],[a[3],a[4]]]});
+const D={'~':'the ','@':'and ','#':'that ','$':'of ','%':'to ','&':'in ','*':'for ','+':'a '},dec=s=>s.replace(/[~@#$%&*+]/g,c=>D[c]);
+const F={u3:x=>x[2]==3&&x[3]&1,u4:x=>x[2]==4&&x[3]&1,u34:x=>x[3]&1,all:()=>1,must:x=>x[3]&2,exam:x=>x[3]==3};
+const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let settings=Object.assign({theme:'dark',level:'normal',color:'#429eee'},store.get('vocabSettings',{}));
-let lastSentence=store.get('vocabLastSentence',{});
-function applySettings(){
- document.body.classList.toggle('light',settings.theme=='light');
- document.body.style.setProperty('--primary',settings.color);
- const n=parseInt(settings.color.slice(1),16),r=n>>16&255,g=n>>8&255,b=n&255;
- document.body.style.setProperty('--on-primary',(r*.299+g*.587+b*.114)>150?'#000':'#fff');
- $('theme').value=settings.theme;$('level').value=settings.level;$('color').value=settings.color;
- store.set('vocabSettings',settings);
- if($('quiz').style.display=='block')draw();
+let set=Object.assign({theme:'dark',level:'normal',color:'#429eee',mode:'spell'},store.get('vocabSettings',{}));
+let last=store.get('vocabLastSentence',{}),deck=[],idx=0,score=0,history=[],locked=false,mode='spell',stage=0,tries=0,opts=[];
+function apply(){
+document.body.classList.toggle('light',set.theme=='light');
+document.body.style.setProperty('--primary',set.color);
+const n=parseInt(set.color.slice(1),16);
+document.body.style.setProperty('--on',((n>>16&255)*.299+(n>>8&255)*.587+(n&255)*.114)>150?'#000':'#fff');
+$('theme').value=set.theme;$('level').value=set.level;$('color').value=set.color;
+MB.forEach(b=>b.classList.toggle('on',b.dataset.mode==set.mode));
+store.set('vocabSettings',set);
 }
-['#429eee','#22c55e','#f59e0b','#ef4444','#a855f7','#ec4899'].forEach(c=>{
- const b=document.createElement('button');b.type='button';b.style.background=c;b.title=c;b.setAttribute('aria-label','主要顏色 '+c);
- b.onclick=()=>{settings.color=c;applySettings()};$('swatches').append(b);
+['#429eee','#22c55e','#f59e0b','#ef4444','#a855f7'].forEach(c=>{const b=document.createElement('button');b.style.background=c;b.onclick=()=>{set.color=c;apply()};$('swatches').append(b)});
+$('settingsBtn').onclick=()=>{const p=$('settings');p.style.display=p.style.display=='block'?'none':'block'};
+['theme','level','color'].forEach(k=>$(k).oninput=e=>{set[k]=e.target.value;apply()});
+const MB=document.querySelectorAll('#modeSeg button');MB.forEach(b=>b.onclick=()=>{set.mode=b.dataset.mode;apply()});
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+function start(m){
+mode=m;deck=shuffle(W.filter(F[$('range').value]).slice()).slice(0,10).map(x=>{
+const opts=[0,1].filter(i=>i!==last[x[0]]),i=opts[Math.random()*opts.length|0];
+last[x[0]]=i;return{x,s:dec(x[4][i]),s2:dec(x[4][1-i]),failed:false};
 });
-$('theme').onchange=e=>{settings.theme=e.target.value;applySettings()};
-$('level').onchange=e=>{settings.level=e.target.value;applySettings()};
-$('color').oninput=e=>{settings.color=e.target.value;applySettings()};
-function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function pickSentence(x){
- const options=x[2].map((s,i)=>i).filter(i=>i!==lastSentence[x[0]]);
- const i=options[Math.floor(Math.random()*options.length)];
- lastSentence[x[0]]=i;store.set('vocabLastSentence',lastSentence);
- return x[2][i];
+store.set('vocabLastSentence',last);idx=score=0;history=[];
+$('home').style.display=$('result').style.display='none';$('quiz').style.display='block';stage=0;render();
 }
-function start(){
- deck=shuffle(W.filter(F[$('mode').value]).slice()).slice(0,10).map(x=>({w:x,sentence:pickSentence(x)}));
- idx=correct=0;history=[];$('home').style.display=$('result').style.display='none';$('quiz').style.display='block';show();
+function hint(w){
+const show=new Set([0]);
+if(set.level!='hard'){show.add(w.length-1);if(/[aeiou]$/i.test(w))show.add(w.length-2)}
+return[...w].map((c,i)=>show.has(i)?c:'_').join('');
 }
-function hint(word){
- const show=new Set([0]);
- if(settings.level!='hard'){
-  show.add(word.length-1);
-  if(/[aeiou]$/i.test(word))show.add(word.length-2); // 結尾母音（含 e）：多給前面一個字母，如 settle → s___le
- }
- return [...word].map((c,i)=>show.has(i)?c:'_').join('');
+function distractors(x){
+let pool=W.filter(y=>y[0]!=x[0]);
+if(set.level=='hard'&&mode!='learn')pool.sort((a,b)=>((b[0][0]==x[0][0])-(a[0][0]==x[0][0]))||Math.abs(a[0].length-x[0].length)-Math.abs(b[0].length-x[0].length)),pool=pool.slice(0,12);
+const out=[],seen=new Set([x[1]]);
+for(const y of shuffle(pool.slice())){if(seen.has(y[1]))continue;seen.add(y[1]);out.push(y);if(out.length==3)break}
+return out;
 }
-function wrap(c,t,x,y,w,lh){let line='';for(const s of t.split(' ')){let n=line?line+' '+s:s;if(c.measureText(n).width>w&&line){c.fillText(line,x,y);y+=lh;line=s}else line=n}c.fillText(line,x,y);return y+lh}
-function draw(){
- const c=$('canvas'),d=devicePixelRatio||1,r=c.getBoundingClientRect(),it=deck[idx];if(!it)return;
- c.width=r.width*d;c.height=r.height*d;const x=c.getContext('2d');x.scale(d,d);
- const light=settings.theme=='light';
- x.fillStyle=light?'#f6f7f9':'#000';x.fillRect(0,0,r.width,r.height);
- x.textBaseline='top';x.fillStyle=settings.color;x.font='bold 15px system-ui';x.fillText('U'+it.w[3],12,9);
- x.fillStyle=light?'#111':'#fff';let fs=r.width<430?19:25;x.font='600 '+fs+'px system-ui';
- let y=wrap(x,it.sentence.replace('____','_______'),12,45,r.width-24,fs*1.55);
- x.font='16px system-ui';
- const h='提示：'+hint(it.w[0])+(settings.level=='easy'?'（'+it.w[1]+'）':'');
- wrap(x,h,12,Math.min(y+13,r.height-25),r.width-24,22);
+function render(){
+locked=false;tries=0;const it=deck[idx],x=it.x,learn=mode=='learn';
+$('status').textContent=`第 ${idx+1} / ${deck.length} ${learn?'個單字':'題'} · ${learn?'已掌握':'已答對'} ${score}`+(learn?` · ${stage?'換句確認':'推測意思'}`:'');
+document.querySelector('#bar i').style.width=(idx/deck.length*100)+'%';
+$('unit').textContent='U'+x[2];
+const sentence=learn&&stage?it.s2:it.s;
+$('question').innerHTML=sentence.replace('_','<span class="blank">'+'_'.repeat(x[0].length)+'</span>');
+$('hint').textContent=mode=='spell'?'提示：'+hint(x[0])+(set.level=='easy'?'（'+x[1]+'）':''):'';
+$('form').style.display=mode=='spell'?'block':'none';
+$('options').innerHTML='';$('feedback').style.display='none';$('after').style.display='none';$('skip').style.display='block';$('speechStatus').textContent='';
+if(mode=='spell'){$('answer').value='';$('answer').disabled=false;setTimeout(()=>$('answer').focus(),50)}
+else{
+const meaning=learn&&!stage;opts=shuffle([x,...distractors(x)]);
+opts.forEach(y=>{
+const b=document.createElement('button');
+b.dataset.word=y[0];b.innerHTML=meaning?y[1]:y[0]+(set.level=='easy'&&mode=='choice'?`<small>${y[1]}</small>`:'');
+b.onclick=()=>answerChoice(b,y);$('options').append(b);
+});
 }
-function show(){locked=false;$('status').textContent=`第 ${idx+1} / ${deck.length} 題 · 已答對 ${correct} 題`;$('answer').value='';$('answer').disabled=false;$('answerActions').style.display='flex';$('feedback').style.display='none';$('after').style.display='none';$('speechStatus').textContent='';draw()}
+scrollTo(0,0);
+}
+function feedback(cls,text){const f=$('feedback');f.className=cls;f.style.display='block';f.textContent=text}
+function finish(ok,extra=''){
+locked=true;const x=deck[idx].x;
+if(mode!='learn'){if(ok)score++;history.push([x,ok,extra])}
+$('skip').style.display='none';$('after').style.display='flex';
+$('next').textContent=mode=='learn'&&!stage?'換一句確認 →':idx==deck.length-1?'查看結果':'下一題 →';
+if(navigator.vibrate)navigator.vibrate(ok?30:[60,40,60]);
+}
+function answerChoice(btn,y){
+if(locked||btn.disabled)return;const it=deck[idx],x=it.x,ok=y[0]==x[0];
+if(mode=='learn'&&!ok&&++tries<2){
+btn.disabled=true;btn.classList.add('wrong');it.retry=true;
+feedback('info','再想一次。提示：'+hint(x[0])+(stage?'，注意前後文的詞性和搭配。':'，先看空格前後的關鍵字。'));
+return;
+}
+document.querySelectorAll('#options button').forEach(b=>{b.disabled=true;if(b.dataset.word==x[0])b.classList.add('right')});
+if(!ok){btn.classList.add('wrong');it.failed=true}
+const sentence=(mode=='learn'&&stage?it.s2:it.s).replace('_',x[0]);
+let text=(ok?'✓ 答對！':'✕ 正確答案是 '+x[0])+'\n'+x[0]+' — '+x[1]+'\n'+sentence;
+if(mode=='choice')text+='\n\n選項意思：\n'+opts.map(y=>y[0]+' — '+y[1]).join('\n');
+feedback(ok?'good':'bad',text);finish(ok,y[0]);
+}
 function submit(skip){
- if(locked)return;let a=$('answer').value.trim().toLowerCase(),w=deck[idx].w;if(!skip&&!a)return;
- locked=true;let ok=!skip&&a==w[0];if(ok)correct++;history.push([w,ok,skip?'（跳過）':a]);
- let f=$('feedback');f.className=ok?'good':'bad';f.style.display='block';
- f.textContent=(ok?'✓ 答對！':skip?'✕ 已跳過':'✕ 答錯')+'\n正確單字：'+w[0]+'\n中文釋義：'+w[1]+(ok?'':'\n你的答案：'+(skip?'（跳過）':a));
- $('answer').disabled=true;$('answerActions').style.display='none';$('after').style.display='flex';
- $('next').textContent=idx==deck.length-1?'查看成績':'下一題 →';
+if(locked)return;const x=deck[idx].x,a=$('answer').value.trim().toLowerCase();
+if(mode!='spell'){ // 選擇題／學習模式跳過
+document.querySelectorAll('#options button').forEach(b=>b.disabled=true);
+deck[idx].failed=true;
+feedback('bad','✕ 已跳過\n正確單字：'+x[0]+'\n中文釋義：'+x[1]);finish(false,'（跳過）');return;
+}
+if(!skip&&!a)return;const ok=!skip&&a==x[0];
+$('answer').disabled=true;
+feedback(ok?'good':'bad',(ok?'✓ 答對！':skip?'✕ 已跳過':'✕ 答錯')+'\n正確單字：'+x[0]+'\n中文釋義：'+x[1]+(ok?'':'\n你的答案：'+(skip?'（跳過）':a)));
+finish(ok,skip?'（跳過）':a);
 }
 function next(){
- if(++idx<deck.length)return show();
- $('quiz').style.display='none';$('result').style.display='block';
- $('score').textContent=`答對 ${correct} / ${deck.length} 題`;
- $('review').innerHTML=history.map((h,i)=>`<p>${i+1}. ${h[1]?'✓':'✕'} ${h[0][0]} — ${h[0][1]}${h[1]?'':'（你填：'+h[2]+'）'}</p>`).join('');
+if(mode=='learn'&&!stage){stage=1;render();return}
+if(mode=='learn'){const it=deck[idx];if(!it.failed)score++;history.push([it.x,!it.failed,it.failed?'未完全掌握':it.retry?'曾答錯再試':''])}
+if(++idx<deck.length){stage=0;render();return}
+$('quiz').style.display='none';$('result').style.display='block';
+$('resultTitle').textContent=mode=='learn'?'學習完成！':'測驗完成！';
+$('score').textContent=(mode=='learn'?'掌握 ':'答對 ')+score+' / '+deck.length+(mode=='learn'?' 個單字':' 題');
+$('review').innerHTML=history.map((h,i)=>`<p>${i+1}. ${h[1]?'✓':'✕'} ${h[0][0]} — ${h[0][1]}${h[2]?'（'+h[2]+'）':''}</p>`).join('');
 }
-function playAudio(url){
- return new Promise((resolve,reject)=>{
-  const a=new Audio(url);let done=false;
-  const timer=setTimeout(()=>{if(!done){done=true;a.pause();reject(new Error('timeout'))}},4000);
-  a.onplaying=()=>{if(!done){done=true;clearTimeout(timer);resolve()}};
-  a.onerror=()=>{if(!done){done=true;clearTimeout(timer);reject(new Error('audio'))}};
-  a.play().catch(e=>{if(!done){done=true;clearTimeout(timer);reject(e)}});
- });
-}
-function speakWithDevice(word){
- return new Promise((resolve,reject)=>{
-  if(!('speechSynthesis' in window))return reject(new Error('no tts'));
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=1;
-  const voice=speechSynthesis.getVoices().find(v=>/^en[-_]US/i.test(v.lang))||speechSynthesis.getVoices().find(v=>/^en/i.test(v.lang));
-  if(voice)u.voice=voice;
-  u.onstart=()=>resolve();u.onerror=e=>reject(e);
-  speechSynthesis.resume();speechSynthesis.speak(u);
-  setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)reject(new Error('tts silent'))},2500);
- });
-}
+function play(url){return new Promise((res,rej)=>{const a=new Audio(url);let d=false;const t=setTimeout(()=>{if(!d){d=true;a.pause();rej()}},4000);
+a.onplaying=()=>{if(!d){d=true;clearTimeout(t);res()}};a.onerror=()=>{if(!d){d=true;clearTimeout(t);rej()}};
+a.play().catch(()=>{if(!d){d=true;clearTimeout(t);rej()}})})}
+function deviceSpeak(word){return new Promise((res,rej)=>{
+if(!('speechSynthesis'in window))return rej();
+speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(word);u.lang='en-US';
+const vs=speechSynthesis.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
+if(v)u.voice=v;u.onstart=res;u.onerror=rej;speechSynthesis.resume();speechSynthesis.speak(u);
+setTimeout(()=>{if(!speechSynthesis.speaking&&!speechSynthesis.pending)rej()},2500)})}
 async function speak(){
- const word=deck[idx].w[0],btn=$('speak');
- btn.disabled=true;$('speechStatus').textContent='播放中…';
- const sources=[
-  'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&q='+encodeURIComponent(word)+'&tl=en',
-  'https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(word)+'&type=2'
- ];
- try{
-  let played=false;
-  for(const url of sources){try{await playAudio(url);played=true;break}catch(e){}}
-  if(!played)await speakWithDevice(word);
-  $('speechStatus').textContent='';
- }catch(e){
-  $('speechStatus').textContent='語音播放失敗：請確認網路連線，或裝置已安裝英文語音。';
- }finally{btn.disabled=false}
+const word=deck[idx].x[0],btn=$('speak');btn.disabled=true;$('speechStatus').textContent='播放中…';
+try{
+let ok=false;
+if(navigator.onLine)try{await play('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&q='+word+'&tl=en');ok=true}catch(e){}
+if(!ok)await deviceSpeak(word);
+$('speechStatus').textContent='';
+}catch(e){$('speechStatus').textContent='語音播放失敗：離線時需裝置已安裝英文語音。'}
+btn.disabled=false;
 }
-if('speechSynthesis' in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
-$('start').onclick=$('again').onclick=start;$('skip').onclick=()=>submit(1);$('next').onclick=next;$('speak').onclick=speak;
+if('speechSynthesis'in window){speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}
+$('start').onclick=()=>start(set.mode);$('learnStart').onclick=()=>start('learn');
+$('again').onclick=()=>start(mode);$('skip').onclick=()=>submit(1);$('next').onclick=next;$('speak').onclick=speak;
 $('form').onsubmit=e=>{e.preventDefault();submit()};
 $('back').onclick=()=>{$('result').style.display='none';$('home').style.display='block'};
-addEventListener('resize',()=>$('quiz').style.display=='block'&&draw());
-applySettings();
+$('range').innerHTML=[['u3','U3 單字（25 字）'],['u4','U4 單字（27 字）'],['u34','U3 + U4 單字（52 字）'],['all','全部單字（73 字）'],['must','必考單字（14 字）'],['exam','模仿大考單字（8 字）']].map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');
+apply();
 </script></body></html>
