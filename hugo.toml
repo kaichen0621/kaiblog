@@ -147,6 +147,10 @@ summaryLength = 140
   [[params.socialIcons]]
     name = "rss"
     url = "index.xml"
+[[params.socialIcons]]
+    name = "vocab"
+    url = "https://kaiblog.dpdns.org/vocab-quiz-b5l3.html"
+
 
   # 封面顯示策略
   [params.cover]
