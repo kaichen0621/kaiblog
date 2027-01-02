@@ -85,7 +85,7 @@ const $=id=>document.getElementById(id);
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let set=Object.assign({theme:'dark',level:'normal',color:'#429eee',mode:'spell'},store.get('vocabSettings',{}));
 let last=store.get('vocabLastSentence',{}),deck=[],idx=0,score=0,history=[],locked=false,mode='spell',stage=0,tries=0,opts=[];
-let race={on:false,host:false,peer:null,conn:null,code:'',me:'',opp:'對手',oppAnswered:0,oppScore:0,oppDone:false,oppTime:0,startAt:0,timer:null,finished:false,myTime:0,expiresAt:0,expiryTimer:null,oppLeft:false};
+let race={on:false,host:false,peer:null,conn:null,code:'',me:'',opp:'對手',oppAnswered:0,oppScore:0,oppDone:false,oppTime:0,startAt:0,timer:null,finished:false,myTime:0,expiresAt:0,expiryTimer:null,oppLeft:false,roomOpen:false,reconnectTimer:null,tries:0};
 function apply(){
 document.body.classList.toggle('light',set.theme=='light');
 document.body.style.setProperty('--primary',set.color);
@@ -303,13 +303,19 @@ conn.on('error',e=>raceStatus('連線錯誤：'+e.type));
 function disconnectRace(){
 if(race.conn)race.conn.close();
 if(race.peer)race.peer.destroy();
-race.on=false;race.conn=null;race.peer=null;clearInterval(race.timer);clearInterval(race.expiryTimer);
+race.on=false;race.conn=null;race.peer=null;race.roomOpen=false;race.tries=0;
+clearInterval(race.timer);clearInterval(race.expiryTimer);clearTimeout(race.reconnectTimer);race.reconnectTimer=null;
+store.set('vocabRoom',null);
 $('raceHud').textContent='';$('roomBox').style.display='none';
 }
 function roomLink(){return location.href.split('#')[0]+'#/join/'+race.code}
-function startExpiry(){
+function saveRoom(){
+if(race.host&&race.code)store.set('vocabRoom',{code:race.code,me:race.me,mode:set.mode,range:$('range').value,level:set.level,expiresAt:race.expiresAt});
+}
+function startExpiry(keep){
 if(!race.host||!race.peer)return;
-race.expiresAt=Date.now()+30*60*1000;
+if(!keep||race.expiresAt<=Date.now())race.expiresAt=Date.now()+30*60*1000;
+saveRoom();
 clearInterval(race.expiryTimer);race.expiryTimer=setInterval(tickExpiry,1000);tickExpiry();
 }
 function tickExpiry(){
@@ -328,22 +334,80 @@ function peerReady(){
 if(typeof Peer=='undefined'){raceStatus('連線功能載入失敗，請確認網路後重新整理頁面。');return false}
 return true;
 }
+function scheduleReconnect(){
+if(race.reconnectTimer||!race.peer)return;
+if(race.host)raceStatus('連線中斷（切換 App 可能造成），正在自動重新連線，房間碼不變…');
+else raceStatus('連線中斷，正在自動重新連線…');
+race.reconnectTimer=setTimeout(()=>{
+race.reconnectTimer=null;
+if(!race.peer||race.peer.destroyed){race.host?reopenRoom():setupGuestPeer();return}
+if(race.peer.disconnected){
+try{race.peer.reconnect()}catch(e){race.host?reopenRoom():setupGuestPeer();return}
+race.reconnectTimer=setTimeout(()=>{
+race.reconnectTimer=null;
+if(race.peer&&race.peer.disconnected)race.host?reopenRoom():setupGuestPeer();
+},4000);
+}
+},1200);
+}
+function reopenRoom(){
+if(!race.host||!race.code)return;
+if(++race.tries>20){raceStatus('自動重新連線失敗，請確認網路後再按一次「建立房間」。');return}
+if(race.peer)try{race.peer.destroy()}catch(e){}
+setupHostPeer(true);
+}
+function setupHostPeer(restoring){
+const peer=new Peer('kai-vocab-'+race.code);race.peer=peer;
+peer.on('open',()=>{
+if(race.peer!==peer)return;
+race.roomOpen=true;race.tries=0;
+$('roomCode').value=race.code;$('roomCodeText').textContent=race.code;$('roomBox').style.display='block';
+raceStatus(restoring?'房間已恢復，房間碼不變，把邀請連結或房間碼給朋友，等朋友加入後自動開始。':'把邀請連結或房間碼給朋友，等朋友加入後自動開始。');
+startExpiry(restoring);
+});
+peer.on('connection',conn=>{if(race.peer===peer)setupConn(conn)});
+peer.on('disconnected',()=>{if(race.peer===peer)scheduleReconnect()});
+peer.on('error',e=>{
+if(race.peer!==peer)return;
+if(e.type=='unavailable-id'){
+if(race.roomOpen||restoring||race.tries>0){
+raceStatus('房間碼恢復中，自動重試…');
+clearTimeout(race.reconnectTimer);
+race.reconnectTimer=setTimeout(()=>{race.reconnectTimer=null;reopenRoom()},2000);
+}else createRoom();
+}
+else if(['network','server-error','socket-error','socket-closed'].includes(e.type))scheduleReconnect();
+else raceStatus('建立房間失敗：'+e.type+'，請再試一次。');
+});
+}
 function createRoom(){
 if(!peerReady())return;
-disconnectRace();race.host=true;race.me=myName();
+disconnectRace();race.host=true;race.me=myName();race.expiresAt=0;
 const chars='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 race.code=Array.from({length:6},()=>chars[Math.random()*chars.length|0]).join('');
 raceStatus('建立房間中…');
-race.peer=new Peer('kai-vocab-'+race.code);
-race.peer.on('open',()=>{
-$('roomCode').value=race.code;$('roomCodeText').textContent=race.code;$('roomBox').style.display='block';
-raceStatus('把邀請連結或房間碼給朋友，等朋友加入後自動開始。');
-startExpiry();
+setupHostPeer(false);
+}
+function setupGuestPeer(){
+if(race.peer)try{race.peer.destroy()}catch(e){}
+const peer=new Peer();race.peer=peer;
+peer.on('open',()=>{
+if(race.peer!==peer)return;
+race.tries=0;
+if(!race.conn||!race.conn.open)setupConn(peer.connect('kai-vocab-'+race.code,{reliable:true}));
 });
-race.peer.on('connection',setupConn);
-race.peer.on('error',e=>{
-if(e.type=='unavailable-id')createRoom();
-else raceStatus('建立房間失敗：'+e.type+'，請再試一次。');
+peer.on('disconnected',()=>{if(race.peer===peer)scheduleReconnect()});
+peer.on('error',e=>{
+if(race.peer!==peer)return;
+if(e.type=='peer-unavailable'){
+if(++race.tries<=15){
+raceStatus('房主可能切換 App 重新連線中，自動重試加入…（'+race.tries+'）');
+clearTimeout(race.reconnectTimer);
+race.reconnectTimer=setTimeout(()=>{race.reconnectTimer=null;setupGuestPeer()},2000);
+}else raceStatus('找不到這個房間，請確認房間碼，房主也要保持頁面開啟。');
+}
+else if(['network','server-error','socket-error','socket-closed'].includes(e.type))scheduleReconnect();
+else raceStatus('加入失敗：'+e.type);
 });
 }
 function joinRoom(){
@@ -352,10 +416,16 @@ const code=$('roomCode').value.trim().toUpperCase();
 if(code.length!=6){raceStatus('請輸入 6 碼房間碼。');return}
 disconnectRace();race.host=false;race.me=myName();race.code=code;
 raceStatus('加入房間中…');
-race.peer=new Peer();
-race.peer.on('open',()=>setupConn(race.peer.connect('kai-vocab-'+code,{reliable:true})));
-race.peer.on('error',e=>raceStatus(e.type=='peer-unavailable'?'找不到這個房間，請確認房間碼，房主也要保持頁面開啟。':'加入失敗：'+e.type));
+setupGuestPeer();
 }
+function ensureConnection(){
+if(race.host&&race.peer)tickExpiry();
+if(race.peer&&!race.peer.destroyed&&race.peer.disconnected)scheduleReconnect();
+}
+addEventListener('online',ensureConnection);
+addEventListener('pageshow',ensureConnection);
+addEventListener('focus',ensureConnection);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)ensureConnection()});
 $('hostBtn').onclick=createRoom;
 $('joinBtn').onclick=joinRoom;
 async function copyText(text,msg){
@@ -394,4 +464,16 @@ scrollTo(0,0);
 addEventListener('hashchange',route);
 $('playerName').value=store.get('vocabName','');
 apply();route();
+(function(){
+const saved=store.get('vocabRoom',null);
+if(saved&&saved.code&&saved.expiresAt>Date.now()&&!location.hash.startsWith('#/join/')&&peerReady()){
+race.host=true;race.code=saved.code;race.me=saved.me||myName();race.expiresAt=saved.expiresAt;
+set.mode=saved.mode||set.mode;set.level=saved.level||set.level;
+if(saved.range)$('range').value=saved.range;
+$('playerName').value=race.me;$('roomCode').value=race.code;apply();
+location.hash='#/race';route();
+raceStatus('偵測到未過期房間，正在用同一房間碼恢復…');
+setupHostPeer(true);
+}
+})();
 </script></body></html>
